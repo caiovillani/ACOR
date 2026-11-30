@@ -63,7 +63,7 @@ var GRAFO = (function () {
     acomp: { txt: 'acompanha', fam: 'producao', cor: '--c-pos' },
     controla: { txt: 'controla', fam: 'producao', cor: '--c-pos' },
     age: { txt: 'age em', fam: 'atores', cor: '--c-ator' },
-    pede: { txt: 'pede a aprovação de', fam: 'atores', cor: '--c-ator' },
+    pede: { txt: 'marca a aprovação de', fam: 'atores', cor: '--c-ator' },
     usa: { txt: 'usa', fam: 'atores', cor: '--c-ext' },
     testa: { txt: 'testa', fam: 'apoio', cor: '--c-pil' },
     ciclo: { txt: 'repete', fam: 'apoio', cor: '--c-rot' },

@@ -36,6 +36,7 @@ Atualize `grafo-data.js` quando mudar um motor, uma etapa, um prazo, uma norma o
 `confere.js` lê os dois documentos desta pasta de especificação e confere por código:
 
 - os prazos e quem age nas etapas E01 a E11, contra a tabela 6.3;
+- a cadeia das etapas, da E01 à E11, sem salto;
 - a soma das janelas da E03 à E10, contra a frase da seção 6.3;
 - as sete normas do primeiro carregamento, contra a tabela 4.2;
 - a regra de que o M3 só lê o histórico do M2, contra a seção 7;
@@ -70,3 +71,5 @@ A conferência não cobre as ligações que vêm do documento central do projeto
 | 30/11/2026 | 2 | A página trata erro de shader e perda do contexto gráfico, e abre o índice quando a cena cai | Nesses casos a versão 1 ficava com a tela preta, sem aviso |
 | 30/11/2026 | 2 | Teclado: Esc fecha a ficha mesmo sem a cena, o foco vai para a ficha e volta ao ponto de origem, e as abas aceitam as setas | A versão 1 perdia o foco e só tratava Esc com a cena aberta |
 | 30/11/2026 | 2 | A visão geral subiu para mostrar o nome da camada "Normas" | O nome ficava escondido atrás da barra de vistas |
+| 30/11/2026 | 2 | A ligação do M5 com o Prefeito passou a dizer "marca a aprovação de". Antes dizia "pede a aprovação de" | A seção 13.2 do documento central diz que o M5 marca a aprovação. Ele não pede |
+| 30/11/2026 | 2 | `confere.js` passou a conferir a cadeia das etapas, da E01 à E11, sem salto | A ordem das etapas não tinha conferência por código |

@@ -156,6 +156,12 @@ G.arestas.filter(e => e.fonte === 'MAC' && (e.rel === 'fluxo' || e.rel === 'volt
 });
 confere(tem('M12', 'contrato', 'controla'), 'falta M12 controla o contrato');
 confere(tem('M8', 'aprov', 'fluxo') && tem('aprov', 'M9', 'fluxo') && !tem('M8', 'M9'), 'a aprovação humana deve ficar entre o M8 e o M9');
+/* 8b. A cadeia das etapas segue a ordem da tabela 6.3: E01 > E02 > ... > E11, sem salto */
+for (let i = 1; i <= 10; i++) {
+  const a = 'E' + String(i).padStart(2, '0'), b = 'E' + String(i + 1).padStart(2, '0');
+  confere(tem(a, b, 'fluxo'), 'falta a ligação de fluxo ' + a + ' > ' + b);
+}
+confere(G.arestas.filter(e => e.rel === 'fluxo' && /^E\d\d$/.test(e.a) && /^E\d\d$/.test(e.b)).length === 10, 'há ligação de fluxo entre etapas fora da ordem E01 a E11');
 
 /* 9. Rotinas cíclicas, contra a tabela da seção 4 do macrofluxo */
 const ROT = { 'Maturação de peça': 'r1', 'Acompanhamento semanal': 'r2', 'Vigilância normativa': 'r3', 'Prazos de contrato': 'r4' };

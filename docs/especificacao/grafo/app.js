@@ -28,7 +28,7 @@
     le: 'Lê o histórico deste item', acomp: 'Acompanha este item',
     fluxo: 'Vem antes deste item', volta: 'Devolve para este item', gera: 'Gera este item',
     confere: 'Confere este item', conduz: 'Conduz este item', apoia: 'Apoia este item',
-    controla: 'Controla este item', age: 'Age neste item', pede: 'Pede a aprovação deste item',
+    controla: 'Controla este item', age: 'Age neste item', pede: 'Marca a aprovação deste item',
     usa: 'Usa este item', testa: 'Testa este item', ciclo: 'Repete este item', insumo: 'Serve de insumo a este item', troca: 'É substituída por este item'
   };
   var ROTULO_BASE = {
