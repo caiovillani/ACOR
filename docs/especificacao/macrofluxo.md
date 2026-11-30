@@ -2,7 +2,7 @@
 
 Situação: proposta para revisão, de 30/11/2026.
 
-Este desenho mostra o ciclo inteiro de uma contratação da CMSMRI e onde cada motor entra. A fundação (M1 a M3) está em [fundacao-m1-m3.md](fundacao-m1-m3.md). Os termos estão em [CONTEXT.md](../../CONTEXT.md).
+Este desenho mostra o ciclo inteiro de uma contratação da CMSMRI e onde cada motor entra. A fundação (M1 a M3) está em [fundacao-m1-m3.md](fundacao-m1-m3.md). Os termos estão em [CONTEXT.md](../../CONTEXT.md). O mesmo ciclo está desenhado em três dimensões, com as normas e a fundação, em [grafo/](grafo/README.md).
 
 O trâmite dentro da Secretaria de Saúde segue o art. 4º da Resolução SMS nº 07/2026, lido na transcrição por OCR. O que vem depois do protocolo segue a Lei 14.133/2021.
 

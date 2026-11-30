@@ -1,0 +1,323 @@
+<title>Grafo do sistema novo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #060a14;
+    --painel: rgba(9, 14, 27, 0.78);
+    --fio: rgba(143, 208, 255, 0.18);
+    --fio-forte: rgba(143, 208, 255, 0.42);
+    --ink: #e6ecf7;
+    --mute: #93a1ba;
+    --c-norma: #f0b45a;
+    --c-fund: #8fd0ff;
+    --c-dado: #4f8dff;
+    --c-prep: #3fd6b4;
+    --c-pos: #b79cff;
+    --c-cond: #ffe07a;
+    --c-peca: #e9e2cf;
+    --c-ofic: #ff8f6e;
+    --c-ext: #93a4bd;
+    --c-pil: #ff7ab0;
+    --c-rot: #7fe0ff;
+    --c-leg: #6f7c90;
+    --c-fluxo: #f2f7ff;
+    --c-volta: #ff5a5a;
+    --c-ator: #a9e06c;
+    --c-fase: #ff6a45;
+    --c-dec: #ffffff;
+    --lado-e: max(16px, env(safe-area-inset-left));
+    --lado-d: max(16px, env(safe-area-inset-right));
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.45;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--c-fund); outline-offset: 2px; }
+
+  #app { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #gl.arrasta { cursor: grabbing; }
+  #gl.sobre { cursor: pointer; }
+
+  /* Rótulos projetados da cena */
+  #rotulos { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .rot {
+    position: absolute; left: 0; top: 0;
+    transform: translate3d(-999px, -999px, 0);
+    font: 500 11px/1.2 var(--mono);
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    text-shadow: 0 0 5px #04070e, 0 0 2px #04070e, 0 1px 10px #04070e;
+    will-change: transform, opacity;
+  }
+  .rot b { font-weight: 600; color: color-mix(in srgb, var(--cor, #e6ecf7) 55%, #ffffff); }
+  .rot.v { opacity: 0.8; }
+  .rot.v.forte { opacity: 1; font-size: 12.5px; }
+  .rot.motor { font-size: 12.5px; }
+  .rot small { display: block; font: 400 10px/1.25 var(--mono); letter-spacing: 0; color: #cfd8e8; }
+  .rot.v.comprazo { opacity: 1; }
+  .rot.aberto b::after { content: ' ?'; color: #ffffff; }
+  .rot.camada { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cor); }
+  .rot.camada small { display: block; font-size: 10px; letter-spacing: 0.04em; text-transform: none; color: var(--mute); }
+  .rot.camada.v { opacity: 0.95; }
+  .rot.eixo { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); }
+  .rot.eixo.v { opacity: 0.7; }
+
+  /* Painéis */
+  .vidro {
+    background: var(--painel);
+    border: 1px solid var(--fio);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
+    border-radius: 4px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  }
+  .vidro::before, .vidro::after {
+    content: ''; position: absolute; width: 9px; height: 9px; pointer-events: none;
+    border: 1px solid var(--fio-forte);
+  }
+  .vidro::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; }
+  .vidro::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
+
+  #topo {
+    position: absolute; top: 14px; left: var(--lado-e);
+    max-width: min(420px, calc(100% - var(--lado-e) - var(--lado-d)));
+    pointer-events: none; text-shadow: 0 0 10px #04070e, 0 0 3px #04070e;
+  }
+  #topo .sobre {
+    margin: 0 0 4px; font: 500 10.5px/1.3 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--c-fund);
+  }
+  #topo h1 { margin: 0; font-size: 22px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+  #topo .nota { margin: 6px 0 0; color: var(--mute); font-size: 12.5px; max-width: 36ch; }
+  #topo .nota strong { color: var(--c-norma); font-weight: 500; }
+  #contagem { margin: 8px 0 0; font: 400 11px/1.3 var(--mono); color: var(--mute); font-variant-numeric: tabular-nums; }
+  #abre { display: none; pointer-events: auto; }
+
+  #painel {
+    position: absolute; left: var(--lado-e); top: 132px; max-height: calc(100% - 208px);
+    width: 256px; display: flex; flex-direction: column; min-height: 0;
+  }
+  .abas { display: flex; border-bottom: 1px solid var(--fio); flex: none; }
+  .abas button {
+    flex: 1; background: none; border: 0; border-bottom: 2px solid transparent;
+    padding: 9px 8px 7px; font: 500 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute);
+  }
+  .abas button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--c-fund); }
+  .corpo { overflow-y: auto; padding: 10px 12px 12px; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--fio-forte) transparent; }
+  .corpo h3 { margin: 10px 0 6px; font: 500 10px/1.2 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); }
+  .corpo h3:first-child { margin-top: 0; }
+  .corpo ul { list-style: none; margin: 0; padding: 0; }
+  .lin {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    background: none; border: 0; border-radius: 3px; padding: 4px 6px; text-align: left; font-size: 12.5px; line-height: 1.25;
+  }
+  .lin:hover { background: rgba(143, 208, 255, 0.08); }
+  .lin[aria-pressed="true"] { background: rgba(143, 208, 255, 0.14); }
+  .lin[aria-pressed="false"].fam { color: var(--mute); }
+  .lin[aria-pressed="false"].fam .cor { opacity: 0.25; }
+  .lin .cor { flex: none; width: 10px; height: 10px; background: var(--cor); box-shadow: 0 0 8px var(--cor); }
+  .lin .cor.traco { height: 2px; width: 16px; }
+  .lin .n { margin-left: auto; font: 400 11px/1 var(--mono); color: var(--mute); font-variant-numeric: tabular-nums; }
+  .lin .nome { min-width: 0; }
+  #busca {
+    width: 100%; background: rgba(4, 8, 16, 0.6); border: 1px solid var(--fio); border-radius: 3px;
+    padding: 7px 9px; font-size: 13px; margin-bottom: 8px;
+  }
+  #busca::placeholder { color: var(--mute); }
+  #lista .vazio { color: var(--mute); font-size: 12.5px; padding: 4px 6px; }
+
+  #ficha {
+    position: absolute; right: var(--lado-d); top: 14px; width: 340px; max-height: calc(100% - 98px);
+    display: flex; flex-direction: column;
+  }
+  #ficha[hidden] { display: none; }
+  #ficha .rolagem { overflow-y: auto; padding: 14px 16px 16px; scrollbar-width: thin; scrollbar-color: var(--fio-forte) transparent; }
+  #fecha {
+    position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; background: none; border: 0; border-radius: 3px;
+    color: var(--mute); font-size: 20px; line-height: 1;
+  }
+  #fecha:hover { color: var(--ink); background: rgba(143, 208, 255, 0.1); }
+  #ficha .tipo {
+    display: flex; align-items: center; gap: 8px; margin: 0 34px 6px 0;
+    font: 500 10.5px/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cor);
+  }
+  #ficha .tipo i { width: 9px; height: 9px; background: var(--cor); box-shadow: 0 0 10px var(--cor); flex: none; }
+  #ficha h2 { margin: 0 0 8px; font-size: 18px; line-height: 1.2; font-weight: 600; text-wrap: balance; }
+  #ficha .desc { margin: 0 0 10px; color: #cfd8e8; max-width: 60ch; }
+  #ficha .base { margin: 0 0 12px; padding: 8px 10px; border-left: 2px solid var(--cor); background: rgba(143, 208, 255, 0.05); }
+  #ficha .base dt { font: 500 10px/1.2 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); margin-bottom: 3px; }
+  #ficha .base dd { margin: 0; font-size: 13px; }
+  #ficha h3 { margin: 12px 0 6px; font: 500 10px/1.2 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); }
+  .grupo-lig { margin: 0 0 8px; }
+  .grupo-lig .rel { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: #cfd8e8; margin-bottom: 4px; }
+  .grupo-lig .rel i { width: 14px; height: 2px; background: var(--cor); box-shadow: 0 0 6px var(--cor); flex: none; }
+  .fichas { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip {
+    background: rgba(143, 208, 255, 0.07); border: 1px solid var(--fio); border-radius: 3px;
+    padding: 3px 7px; font: 500 11.5px/1.3 var(--mono); border-left: 2px solid var(--cor);
+  }
+  .chip:hover { background: rgba(143, 208, 255, 0.16); border-color: var(--fio-forte); border-left-color: var(--cor); }
+  #ficha .fonte { margin: 12px 0 0; padding-top: 9px; border-top: 1px solid var(--fio); color: var(--mute); font-size: 11.5px; }
+  #ficha .passo { margin: 0 0 8px; font: 500 10.5px/1.2 var(--mono); letter-spacing: 0.1em; color: var(--c-cond); }
+
+  .so-leitor { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  #ficha h2:focus { outline: none; }
+  #ficha .aberto { margin: 0 0 12px; padding: 8px 10px; border: 1px dashed var(--fio-forte); border-left: 2px dashed #ffffff; }
+  #ficha .aberto dt { font: 500 10px/1.2 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: #ffffff; margin-bottom: 3px; }
+  #ficha .aberto dd { margin: 0; font-size: 13px; }
+  #ficha .base dd + dt { margin-top: 8px; }
+  .pend { margin: 0 0 12px; }
+  .pend p { margin: 5px 0 0; font-size: 12.5px; color: #cfd8e8; }
+  .trilhas { display: flex; gap: 4px; margin: 0 0 6px; }
+  .trilhas button { flex: 1; background: none; border: 1px solid var(--fio); border-radius: 3px; padding: 6px 0; font: 500 11.5px/1.2 var(--mono); color: #cfd8e8; }
+  .trilhas button:hover { background: rgba(143, 208, 255, 0.08); }
+  .trilhas button[aria-pressed="true"] { border-color: var(--c-ofic); color: var(--ink); background: rgba(255, 143, 110, 0.14); }
+  .nota-leg { margin: 0 0 4px; padding: 0 6px; color: var(--mute); font-size: 11.5px; line-height: 1.4; }
+  .nota-leg strong { color: var(--ink); font-weight: 500; }
+  .corpo ul.pontos li { position: relative; padding: 0 6px 0 16px; color: var(--mute); font-size: 11.5px; line-height: 1.4; margin-bottom: 5px; }
+  .corpo ul.pontos li::before { content: ''; position: absolute; left: 6px; top: 0.7em; width: 5px; height: 1px; background: var(--fio-forte); }
+  .lin .cor.anel { background: none; border: 1px dashed #ffffff; border-radius: 50%; box-shadow: none; width: 11px; height: 11px; }
+
+  #vistas {
+    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+    display: flex; gap: 4px; padding: 5px; max-width: calc(100% - var(--lado-e) - var(--lado-d));
+    overflow-x: auto; scrollbar-width: none;
+  }
+  #vistas::-webkit-scrollbar { display: none; }
+  #vistas button {
+    flex: none; background: none; border: 1px solid transparent; border-radius: 3px;
+    padding: 7px 11px; font-size: 12.5px; line-height: 1.2; color: #cfd8e8; white-space: nowrap;
+  }
+  #vistas button:hover { background: rgba(143, 208, 255, 0.1); color: var(--ink); }
+  #vistas button[aria-pressed="true"] { border-color: var(--fio-forte); color: var(--ink); background: rgba(143, 208, 255, 0.1); }
+  #vistas .sep { flex: none; width: 1px; background: var(--fio); margin: 4px 3px; }
+  #passeio { color: var(--c-cond) !important; }
+  #passeio[aria-pressed="true"] { border-color: var(--c-cond) !important; }
+  #dica {
+    position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); margin: 0;
+    font: 400 11px/1.3 var(--mono); color: var(--mute); white-space: nowrap; pointer-events: none;
+    transition: opacity 0.6s ease; text-shadow: 0 0 6px #04070e;
+  }
+  #dica.some { opacity: 0; }
+  #aviso { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--mute); pointer-events: none; }
+  #aviso[hidden] { display: none; }
+  #aviso p { max-width: 44ch; margin: 0; }
+
+  @media (max-width: 1080px) {
+    #ficha { width: 300px; }
+    #painel { width: 232px; }
+  }
+  @media (max-width: 760px) {
+    #topo { top: 10px; right: var(--lado-d); max-width: none; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2px 10px; }
+    #topo .sobre, #topo .nota, #contagem { flex-basis: 100%; }
+    #topo h1 { font-size: 18px; flex: 1; min-width: 0; }
+    #topo .nota { font-size: 12px; margin-top: 2px; max-width: none; }
+    #contagem { margin-top: 2px; }
+    #abre {
+      display: inline-flex; flex: none; order: 2; align-items: center;
+      background: var(--painel); border: 1px solid var(--fio-forte); border-radius: 3px; padding: 6px 10px;
+      font: 500 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    #topo h1 { order: 1; }
+    #topo .sobre { order: 0; }
+    #topo .nota { order: 3; }
+    #contagem { order: 4; }
+    #painel { display: none; left: var(--lado-e); right: var(--lado-d); width: auto; top: 112px; bottom: 66px; max-height: none; z-index: 5; }
+    #painel.aberto { display: flex; }
+    #ficha { left: 8px; right: 8px; width: auto; top: auto; bottom: 62px; max-height: 44%; z-index: 4; }
+    #vistas { left: 8px; right: 8px; transform: none; max-width: none; bottom: 8px; }
+    #dica { display: none; }
+    #passeio { order: -2; }
+    #vistas .sep { order: -1; }
+    .rot { font-size: 10px; }
+    .rot.motor, .rot.v.forte { font-size: 11.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rot, #dica { transition: none; }
+  }
+</style>
+
+<div id="app">
+  <canvas id="gl" tabindex="0" role="application" aria-label="Cena em três dimensões do grafo do sistema novo de compras. As setas giram a cena. As teclas mais e menos aproximam e afastam. Esc limpa a seleção. O índice traz todos os itens e as ligações em texto."></canvas>
+  <div id="rotulos" aria-hidden="true"></div>
+  <div id="aviso" hidden><p id="aviso-txt">Este navegador não abriu a cena em três dimensões. O índice traz todos os itens e as ligações em texto.</p></div>
+  <p id="voz" class="so-leitor" aria-live="polite"></p>
+
+  <header id="topo">
+    <p class="sobre">CMSMRI · Compras, licitações e contratos</p>
+    <h1>Grafo do sistema novo</h1>
+    <button id="abre" type="button" aria-expanded="false" aria-controls="painel">Legenda</button>
+    <p class="nota">Arquitetura proposta em 30/11/2026. <strong>Nada foi construído ainda.</strong></p>
+    <p id="contagem"></p>
+  </header>
+
+  <section id="painel" class="vidro" aria-label="Legenda e índice">
+    <div class="abas" role="tablist">
+      <button type="button" role="tab" id="t-leg" aria-controls="aba-leg" aria-selected="true" tabindex="0">Legenda</button>
+      <button type="button" role="tab" id="t-ind" aria-controls="aba-ind" aria-selected="false" tabindex="-1">Índice</button>
+    </div>
+    <div class="corpo" id="aba-leg" role="tabpanel" aria-labelledby="t-leg">
+      <h3>Tipos de item</h3>
+      <ul id="tipos"></ul>
+      <h3>Marca</h3>
+      <ul id="marcas"></ul>
+      <h3>Ligações</h3>
+      <ul id="familias"></ul>
+      <p class="nota-leg">A seta e o brilho apontam para o destino da ligação.</p>
+      <h3 id="h-trilha">Prazos por trilha</h3>
+      <div class="trilhas" id="trilhas" role="group" aria-labelledby="h-trilha"></div>
+      <p class="nota-leg" id="trilha-txt" aria-live="polite"></p>
+      <h3>O que o grafo não mostra</h3>
+      <ul class="pontos" id="nao-mostra"></ul>
+      <h3>Fontes</h3>
+      <p class="nota-leg" id="fontes"></p>
+      <p class="nota-leg" id="versao"></p>
+    </div>
+    <div class="corpo" id="aba-ind" role="tabpanel" aria-labelledby="t-ind" hidden>
+      <input type="search" id="busca" placeholder="Buscar item" aria-label="Buscar item">
+      <div id="lista"></div>
+    </div>
+  </section>
+
+  <aside id="ficha" class="vidro" hidden aria-label="Ficha do item">
+    <button id="fecha" type="button" aria-label="Fechar a ficha">×</button>
+    <div class="rolagem" id="ficha-corpo"></div>
+  </aside>
+
+  <p id="dica">Arraste para girar · role para aproximar · clique em um item para ver as ligações</p>
+  <nav id="vistas" class="vidro" aria-label="Vistas da cena">
+    <button type="button" data-v="geral" aria-pressed="true">Visão geral</button>
+    <button type="button" data-v="normas" aria-pressed="false">Normas</button>
+    <button type="button" data-v="fundacao" aria-pressed="false">Fundação</button>
+    <button type="button" data-v="prep" aria-pressed="false">Fase preparatória</button>
+    <button type="button" data-v="tramite" aria-pressed="false">Trâmite oficial</button>
+    <button type="button" data-v="pos" aria-pressed="false">Depois do protocolo</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="passeio" aria-pressed="false">Percorrer o ciclo</button>
+  </nav>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script>
+/*DADOS*/
+</script>
+<script>
+/*APP*/
+</script>
