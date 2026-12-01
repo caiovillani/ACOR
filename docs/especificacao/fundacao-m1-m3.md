@@ -254,7 +254,7 @@ Ordem de construção **[proposta]**: M1 com a Resolução 07 e os dois Decretos
 4. A ordenadora de despesas da E09 e a Secretária da E10 são a mesma autoridade? A norma descreve as duas etapas em separado.
 5. Quem confere as regras extraídas contra o PDF da Resolução 07? Os anexos têm revisão humana pendente.
 6. O PDF do Decreto 4.483/2023 precisa entrar no acervo de fontes.
-7. Qual regra de preço vale na licitação e no credenciamento: a média da Resolução 07 ou a mediana ou o menor valor do Decreto 4.441? Há um rascunho de consulta à Gerência sobre isso.
+7. A Gerência de Compras e Licitações confirma a regra de preço? Na licitação, o coordenador decidiu em 01/12/2026: a média do art. 12 da Resolução 07, com a mediana e o menor valor ao lado e a justificativa do método, que o art. 14, § 1º, do Decreto 4.441 exige para outro critério. No credenciamento sem tabela, o padrão de trabalho é a mediana (Decreto 4.441, art. 36, § 2º), ainda sem decisão. Há um rascunho de consulta à Gerência sobre isso.
 8. O padrão de identificador de processo (`<sigla>-<ano>-<sequencial>`) continua?
 9. Na trilha II, com itens de consumo padronizados, quem elabora DFD, ETP, Mapa de Risco e TR?
 
