@@ -14,7 +14,8 @@ function gerar(G) {
     return Object.assign({}, q, { txt, titulo: q.titulo || por[q.foco].rot, dur: duracao(G, txt) });
   });
   const total = Q.reduce((a, q) => a + q.dur, 0);
-  const V = G.MOVIMENTO.voo, E = G.MOVIMENTO.energia, D = G.MOVIMENTO.deriva, T = G.TEMPO;
+  const V = G.MOVIMENTO.voo, E = G.MOVIMENTO.energia, VG = G.MOVIMENTO.viagem, LZ = G.MOVIMENTO.luz, T = G.TEMPO;
+  const num = x => String(x).replace('.', ',');
   const L = [];
   L.push('# Roteiro da visão em motion');
   L.push('');
@@ -25,7 +26,7 @@ function gerar(G) {
   L.push('## Como ler um quadro');
   L.push('');
   L.push('- **Destaque**: o item em foco, ou o conjunto de itens que acende.');
-  L.push('- **Caminho**: a ligação do modelo que um ponto de luz percorre, da origem ao destino, enquanto a câmera voa.');
+  L.push('- **Caminho**: a ligação do modelo que um ponto de luz percorre, da origem ao destino, e refaz enquanto o quadro está na tela.');
   L.push('- **Enquadramento**: os itens que têm de caber na área livre da tela (o assunto), o giro da câmera em torno da cena, a altura da câmera acima do horizonte, a folga (a fração da área livre que o assunto ocupa) e a distância mínima. A página calcula a posição da câmera para a tela de quem vê. Por isso o mesmo quadro serve ao computador e ao celular.');
   L.push('- **Legenda**: o texto que aparece no tocador. Ela só repete o que o modelo diz.');
   L.push('- **Tempo**: quanto o quadro fica na tela na velocidade normal.');
@@ -34,9 +35,10 @@ function gerar(G) {
   L.push('');
   L.push('- Tempo do quadro: ' + String(T.base).replace('.', ',') + ' s mais ' + String(T.porPalavra).replace('.', ',') + ' s por palavra da legenda (cerca de 200 palavras por minuto), com mínimo de ' + String(T.min).replace('.', ',') + ' s e máximo de ' + T.max + ' s.');
   L.push('- Voo da câmera: de ' + String(V.min).replace('.', ',') + ' a ' + String(V.max).replace('.', ',') + ' s, conforme a distância, o giro e a mudança de aproximação. A câmera acelera e freia de modo suave e recua um pouco no meio do caminho. Ao retomar de uma pausa, o voo leva ' + V.curto + ' s.');
-  L.push('- Espera: depois do voo, a câmera gira muito pouco em torno do assunto (' + String(D.amplitude).replace('.', ',') + ' radiano para cada lado).');
+  L.push('- Viagem: a câmera não para durante o quadro. Ela gira em torno do assunto a ' + num(VG.giroPorSeg) + ' radiano por segundo, até ' + num(VG.giroMax) + ' radiano no quadro, e se aproxima a ' + num(Math.round(VG.aproxPorSeg * 1000) / 10) + '% da distância por segundo, até ' + Math.round(VG.aproxMax * 100) + '%. O giro do roteiro fica no meio da viagem, e a folga do roteiro é a do fim. O voo chega numa câmera que já está andando.');
+  L.push('- Ponto de luz: enquanto o quadro está na tela, o ponto de luz refaz o caminho a cada ' + num(LZ.volta) + ' s, com ' + num(LZ.pausa) + ' s de pausa entre as voltas.');
   L.push('- Camada de cima: quando o assunto está numa só camada, a câmera baixa até ficar sob a camada de cima, para não olhar através dela.');
-  L.push('- Movimento reduzido: se o aparelho pede menos movimento, o quadro entra por corte, sem voo, sem ponto de luz e sem giro.');
+  L.push('- Botão Movimento: liga e desliga o movimento no tocador. Com o movimento desligado, o quadro entra por corte, sem voo, sem viagem e sem ponto de luz. Se o aparelho pede menos movimento, o motion abre com o movimento desligado e avisa na tela.');
   L.push('- Velocidades: ' + G.MOVIMENTO.velocidades.map(v => String(v).replace('.', ',') + '×').join(', ') + '.');
   L.push('- Pausa: mexer na cena, abrir uma ficha ou esconder a aba pausa o motion. Só a pausa por aba oculta se desfaz sozinha.');
   L.push('- Energia: sem ação por ' + E.ocioMs / 1000 + ' s, a cena desenha a cerca de ' + E.quadrosOcioso + ' quadros por segundo. Sem ação por ' + E.repousoMs / 60000 + ' minutos, ela para de desenhar até alguém mexer. Com a aba oculta, nada é desenhado e o relógio do tocador para.');

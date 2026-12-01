@@ -2,12 +2,12 @@
 
 Este arquivo é gerado por `build.js` a partir de `grafo-data.js`. Não edite à mão: mude o roteiro em `grafo-data.js` (lista `MOTION`) e rode `node build.js`.
 
-A visão em motion conta o sistema novo em 33 quadros. Na velocidade normal ela dura 4 min 24 s. Cada quadro tem um destaque, um caminho, um enquadramento, uma legenda e um tempo. Versão 3, de 30/11/2026, com a visão em motion.
+A visão em motion conta o sistema novo em 33 quadros. Na velocidade normal ela dura 4 min 24 s. Cada quadro tem um destaque, um caminho, um enquadramento, uma legenda e um tempo. Versão 4, de 01/12/2026, com movimento contínuo na visão em motion.
 
 ## Como ler um quadro
 
 - **Destaque**: o item em foco, ou o conjunto de itens que acende.
-- **Caminho**: a ligação do modelo que um ponto de luz percorre, da origem ao destino, enquanto a câmera voa.
+- **Caminho**: a ligação do modelo que um ponto de luz percorre, da origem ao destino, e refaz enquanto o quadro está na tela.
 - **Enquadramento**: os itens que têm de caber na área livre da tela (o assunto), o giro da câmera em torno da cena, a altura da câmera acima do horizonte, a folga (a fração da área livre que o assunto ocupa) e a distância mínima. A página calcula a posição da câmera para a tela de quem vê. Por isso o mesmo quadro serve ao computador e ao celular.
 - **Legenda**: o texto que aparece no tocador. Ela só repete o que o modelo diz.
 - **Tempo**: quanto o quadro fica na tela na velocidade normal.
@@ -16,9 +16,10 @@ A visão em motion conta o sistema novo em 33 quadros. Na velocidade normal ela 
 
 - Tempo do quadro: 2,2 s mais 0,3 s por palavra da legenda (cerca de 200 palavras por minuto), com mínimo de 4,5 s e máximo de 11 s.
 - Voo da câmera: de 1,3 a 2,8 s, conforme a distância, o giro e a mudança de aproximação. A câmera acelera e freia de modo suave e recua um pouco no meio do caminho. Ao retomar de uma pausa, o voo leva 1 s.
-- Espera: depois do voo, a câmera gira muito pouco em torno do assunto (0,03 radiano para cada lado).
+- Viagem: a câmera não para durante o quadro. Ela gira em torno do assunto a 0,04 radiano por segundo, até 0,4 radiano no quadro, e se aproxima a 2% da distância por segundo, até 20%. O giro do roteiro fica no meio da viagem, e a folga do roteiro é a do fim. O voo chega numa câmera que já está andando.
+- Ponto de luz: enquanto o quadro está na tela, o ponto de luz refaz o caminho a cada 2,2 s, com 0,5 s de pausa entre as voltas.
 - Camada de cima: quando o assunto está numa só camada, a câmera baixa até ficar sob a camada de cima, para não olhar através dela.
-- Movimento reduzido: se o aparelho pede menos movimento, o quadro entra por corte, sem voo, sem ponto de luz e sem giro.
+- Botão Movimento: liga e desliga o movimento no tocador. Com o movimento desligado, o quadro entra por corte, sem voo, sem viagem e sem ponto de luz. Se o aparelho pede menos movimento, o motion abre com o movimento desligado e avisa na tela.
 - Velocidades: 1×, 1,5×, 0,75×.
 - Pausa: mexer na cena, abrir uma ficha ou esconder a aba pausa o motion. Só a pausa por aba oculta se desfaz sozinha.
 - Energia: sem ação por 20 s, a cena desenha a cerca de 30 quadros por segundo. Sem ação por 3 minutos, ela para de desenhar até alguém mexer. Com a aba oculta, nada é desenhado e o relógio do tocador para.

@@ -9,7 +9,7 @@ function ok(c,msg,extra){n++;if(!c){falhas.push(msg+(extra!==undefined?' ['+JSON
   const at=(sel,a)=>p.evaluate(([s,a])=>document.querySelector(s).getAttribute(a),[sel,a]);
   const vis=sel=>p.evaluate(s=>{const e=document.querySelector(s);return !!e&&!e.hidden&&e.offsetParent!==null},sel);
   const foco=()=>p.evaluate(()=>document.activeElement&&(document.activeElement.id||document.activeElement.tagName));
-  ok(/versão 3/.test(await p.evaluate(()=>document.getElementById('contagem').textContent)),'a contagem diz versão 3');
+  ok(/versão 4/.test(await p.evaluate(()=>document.getElementById('contagem').textContent)),'a contagem diz versão 4');
   if(alvo==='fone'){await p.click('#abre');await p.waitForTimeout(300)}
   // trilha escolhida antes, para ver o prazo na legenda
   await p.evaluate(()=>{const b=document.querySelectorAll('#trilhas button')[0];b.click()});
@@ -40,7 +40,8 @@ function ok(c,msg,extra){n++;if(!c){falhas.push(msg+(extra!==undefined?' ['+JSON
   ok(i.voo&&i.cometa,'no quadro 6 a câmera voa e o cometa percorre a ligação',i);
   await p.waitForTimeout(4200);
   i=await I();
-  ok(!i.voo&&!i.cometa,'o voo e o cometa terminam',i);
+  ok(!i.voo&&i.cometa&&i.viagem,'o voo termina, a câmera segue em viagem e o ponto de luz refaz o caminho',i);
+  {const a=await I();await p.waitForTimeout(600);const z=await I();ok(a.teta!==z.teta||a.r!==z.r,'com o quadro na tela, a câmera continua andando',[a,z]);}
   ok(/Prazo na trilha/.test(await p.evaluate(()=>{window.__grafo.toc.ir(17);return document.getElementById('toc-prazo').textContent})),'com trilha escolhida, a legenda da etapa mostra o prazo');
   // pausa e retomada pelo botão
   await p.click('#toc-play');
@@ -48,6 +49,8 @@ function ok(c,msg,extra){n++;if(!c){falhas.push(msg+(extra!==undefined?' ['+JSON
   ok(!e.tocando&&(await at('#toc-play','data-e'))==='pausado'&&(await at('#toc-play','aria-label'))==='Continuar','o botão pausa',e);
   await p.waitForTimeout(1500);
   ok((await E()).t===tA,'pausado, o tempo não anda');
+  await p.waitForTimeout(3600);
+  {const a=await I();await p.waitForTimeout(700);const z=await I();ok(a.teta===z.teta&&a.r===z.r&&!z.voo&&!z.cometa&&!z.viagem,'pausado, a câmera para e o ponto de luz some',[a,z]);}
   await p.click('#toc-play');
   await p.waitForTimeout(800);
   e=await E();

@@ -1,15 +1,15 @@
 # Grafo do sistema novo
 
-Situação: proposta para revisão, versão 3, de 30/11/2026.
+Situação: proposta para revisão, versão 4, de 01/12/2026.
 
 Esta pasta guarda as fontes da página que desenha o sistema novo de compras da CMSMRI em três dimensões. A página mostra quatro camadas: as normas, a fundação (M1 a M3), os motores (M4 a M12) e o processo oficial da Secretaria de Saúde. Nenhum motor foi construído. O desenho é da arquitetura proposta.
 
 A página tem duas formas de percorrer o desenho sem clicar item por item:
 
 - **Percorrer o ciclo**: passa pelos 24 passos do processo, do PCA ao M12, e abre a ficha de cada um.
-- **Visão em motion**: conta o sistema em 33 quadros, com câmera dirigida e legenda. O roteiro, quadro a quadro, está em [roteiro-motion.md](roteiro-motion.md).
+- **Visão em motion**: conta o sistema em 33 quadros, com câmera que não para durante o quadro, ponto de luz no caminho e legenda. O roteiro, quadro a quadro, está em [roteiro-motion.md](roteiro-motion.md).
 
-As duas usam o mesmo tocador: pausa, anterior, próximo, velocidade e barra de progresso.
+As duas usam o mesmo tocador: pausa, anterior, próximo, botão Movimento, velocidade e barra de progresso. O botão Movimento liga e desliga o movimento da câmera. Se o aparelho pede menos movimento, o motion abre com o movimento desligado, avisa na tela e mostra o botão "Ligar o movimento".
 
 Página publicada: <https://claude.ai/artifact/AuxoPVxpJZQoGNKosEhi4B>. O endereço é privado. Só abre para o dono e para quem ele convidar.
 
@@ -26,7 +26,10 @@ Página publicada: <https://claude.ai/artifact/AuxoPVxpJZQoGNKosEhi4B>. O endere
 | `legendas-lidas.json` | A marca da última leitura de cada legenda do motion contra o modelo |
 | `confere.js` | Compara o modelo com a especificação da fundação e com o macrofluxo, e confere o roteiro do motion |
 | `teste.js` e `teste2.js` | Testes da página em navegador sem tela (Playwright): cena, teclado, página sem a cena, perda do contexto gráfico e erro de shader |
-| `teste3-quadros.js`, `teste3-controles.js` e `teste3-modos.js` | Testes do tocador: enquadramento dos 33 quadros, controles, economia de energia, movimento reduzido e ciclo. `lib3.js` é a parte comum |
+| `teste3-quadros.js`, `teste3-controles.js` e `teste3-modos.js` | Testes do tocador: enquadramento dos 33 quadros, controles, economia de energia, botão Movimento, movimento reduzido e ciclo. `lib3.js` é a parte comum |
+| `teste4-viagem.js` | Teste da viagem da câmera: o assunto fica na área livre no começo, no meio e no fim de cada quadro, e a câmera anda entre as três medidas |
+| `teste4-estreito.js` | Teste do tocador em celular estreito: os botões cabem no tocador e na tela, de 320 a 400 px de largura |
+| `mede-movimento.js` | Mede, em tempo real, em que parte do tempo a cena anda na tela durante o motion |
 
 ## Como usar
 
@@ -37,6 +40,9 @@ node teste2.js                   # precisa do Playwright com Chromium
 node teste3-quadros.js desk      # ou fone, ou tablet
 node teste3-controles.js desk    # ou fone
 node teste3-modos.js
+node teste4-viagem.js desk       # ou fone, ou tablet
+node teste4-estreito.js
+node mede-movimento.js desk x 60 # ou fone; troque x por reduz para simular aparelho que pede menos movimento
 ```
 
 Os arquivos gerados não entram no git.
@@ -101,3 +107,8 @@ A conferência não cobre o sentido das legendas do motion: elas foram lidas con
 | 30/11/2026 | 3 | A qualidade da imagem volta a subir quando sobra folga. A página deixou de pedir a placa de vídeo de alto desempenho | A qualidade só baixava, e o pedido de alto desempenho gasta mais bateria |
 | 30/11/2026 | 3 | Em "o que o grafo não mostra", a pergunta sobre qual pasta ACOR do laptop é a oficial deu lugar à pergunta sobre como unir essa pasta a este repositório | O coordenador definiu que a oficial é a que fica dentro de Nucleo-Gestor |
 | 30/11/2026 | 3 | `confere.js` passou a conferir o roteiro do motion, e as regras de tempo, de movimento e de energia foram para `grafo-data.js` | O roteiro tem de seguir o modelo, e as regras ficam num só lugar |
+| 01/12/2026 | 4 | No motion, a câmera passou a andar durante todo o quadro: gira em torno do assunto e se aproxima, e o voo chega numa câmera que já está andando. A regra é `MOVIMENTO.viagem` | O coordenador relatou que o motion não tinha movimento. A medida confirmou: na versão 3 a cena andava em 19% do tempo, só nos voos entre os quadros |
+| 01/12/2026 | 4 | O ponto de luz refaz o caminho enquanto o quadro está na tela. A regra é `MOVIMENTO.luz` | Na versão 3 ele passava uma vez, durante o voo |
+| 01/12/2026 | 4 | O tocador ganhou o botão Movimento. Se o aparelho pede menos movimento, o motion abre com o movimento desligado, avisa e mostra o botão "Ligar o movimento" | Na versão 3, o aparelho que pede menos movimento tirava todo o movimento sem aviso: a cena andava em 3% do tempo |
+| 01/12/2026 | 4 | Em celular de 320 a 380 px de largura, os botões do tocador ficaram mais estreitos. Se a letra do aparelho for maior, eles passam para a linha de baixo. Entrou `teste4-estreito.js` | Com o botão Movimento, os botões não cabiam em tela de 360 px ou menos, e o botão Sair saía do tocador. A revisão automática do PR nº 5 apontou, e a medida confirmou |
+| 01/12/2026 | 4 | Entraram `teste4-viagem.js` e `mede-movimento.js`, e `confere.js` passou a conferir os limites da viagem e do ponto de luz | A versão 3 não media o movimento na tela |

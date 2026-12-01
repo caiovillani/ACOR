@@ -247,6 +247,13 @@
   #toc-play svg { display: none; }
   #toc-play[data-e="tocando"] .i-pausa, #toc-play[data-e="pausado"] .i-toca, #toc-play[data-e="fim"] .i-volta { display: block; }
   #toc-esp { flex: 1; }
+  #toc-mov { gap: 6px; }
+  #toc-mov[aria-pressed="false"] { border-color: var(--fio-forte) !important; color: var(--c-ofic) !important; }
+  #toc-mov[aria-pressed="false"] svg { opacity: 0.55; }
+  #toc-aviso { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--c-ofic); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  #toc-ligar { flex: none; height: 32px; padding: 0 12px; background: none; border: 1px solid var(--fio-forte); border-radius: 3px; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
+  #toc-ligar:hover { background: rgba(143, 208, 255, 0.1); }
+  #toc-aviso[hidden] { display: none; }
   #toc-vel { font-family: var(--mono) !important; font-variant-numeric: tabular-nums; min-width: 48px !important; }
   #repouso {
     position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); margin: 0; z-index: 3;
@@ -295,12 +302,22 @@
     #passeio, #motion-abre { order: -2; }
     #toc { left: 8px; right: 8px; width: auto; transform: none; bottom: 8px; padding: 10px 12px 6px; gap: 6px; }
     #toc-tit { font-size: 15.5px; }
+    #toc-mov { padding: 0 !important; }
+    #toc-mov span { display: none; }
     #toc-txt { font-size: 13.5px; line-height: 1.4; }
     #app.tocando #ficha { bottom: var(--pe, 120px); max-height: 40%; }
     #repouso { bottom: 58px; }
     #vistas .sep { order: -1; }
     .rot { font-size: 10px; }
     .rot.motor, .rot.v.forte { font-size: 11.5px; }
+    /* se a letra do aparelho for maior, os botões passam para a linha de baixo em vez de sair da tela */
+    #toc-ctl { flex-wrap: wrap; row-gap: 2px; }
+  }
+  /* celular estreito, de 320 a 380 px: os sete botões do tocador cabem numa linha */
+  @media (max-width: 380px) {
+    #toc-ctl { gap: 2px; }
+    #toc-ctl button { min-width: 34px; padding: 0 6px; }
+    #toc-vel { min-width: 40px !important; }
   }
   @media (prefers-reduced-motion: reduce) {
     .rot, #dica { transition: none; }
@@ -377,6 +394,7 @@
       <p id="toc-txt"></p>
       <p id="toc-prazo"></p>
     </div>
+    <p id="toc-aviso" hidden><span id="toc-aviso-txt"></span> <button type="button" id="toc-ligar">Ligar o movimento</button></p>
     <div id="toc-barra" aria-hidden="true"></div>
     <div id="toc-ctl">
       <button type="button" id="toc-ant" class="ico" aria-label="Anterior" title="Anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h1.8v11H3zM13.5 2.5v11L5.5 8z"/></svg></button>
@@ -387,6 +405,7 @@
       </button>
       <button type="button" id="toc-prox" class="ico" aria-label="Próximo" title="Próximo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.2 2.5H13v11h-1.8zM2.5 2.5v11l8-5.5z"/></svg></button>
       <span id="toc-esp"></span>
+      <button type="button" id="toc-mov" aria-pressed="true" aria-label="Movimento ligado. Desligar" title="Movimento ligado. Desligar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 4.6h4.6V6H1zM1 10h3.2v1.4H1zM2.4 7.3h2.4v1.4H2.4zM10.6 3.4a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2zm0 1.6a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span>Movimento</span></button>
       <button type="button" id="toc-vel" aria-label="Velocidade: 1 vez. Mudar">1×</button>
       <button type="button" id="toc-ficha">Ficha</button>
       <button type="button" id="toc-sai">Sair</button>
