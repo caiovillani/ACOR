@@ -208,8 +208,56 @@
   #vistas button:hover { background: rgba(143, 208, 255, 0.1); color: var(--ink); }
   #vistas button[aria-pressed="true"] { border-color: var(--fio-forte); color: var(--ink); background: rgba(143, 208, 255, 0.1); }
   #vistas .sep { flex: none; width: 1px; background: var(--fio); margin: 4px 3px; }
-  #passeio { color: var(--c-cond) !important; }
-  #passeio[aria-pressed="true"] { border-color: var(--c-cond) !important; }
+  #passeio, #motion-abre { color: var(--c-cond) !important; }
+
+  /* Tocador de "Percorrer o ciclo" e de "Visão em motion" */
+  #toc {
+    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 6;
+    width: min(720px, calc(100% - var(--lado-e) - var(--lado-d)));
+    padding: 12px 14px 8px; display: flex; flex-direction: column; gap: 8px;
+  }
+  #toc[hidden] { display: none; }
+  #toc-leg.entra { animation: legenda 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @keyframes legenda { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  #toc-cap { margin: 0 0 3px; font: 500 10.5px/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-cond); }
+  #toc-tit { margin: 0; font-size: 17px; line-height: 1.2; font-weight: 600; text-wrap: balance; }
+  #toc-txt { margin: 5px 0 0; color: #cfd8e8; font-size: 14px; line-height: 1.45; max-width: 70ch; text-wrap: pretty; }
+  #toc-prazo { margin: 5px 0 0; font: 500 11.5px/1.3 var(--mono); color: var(--c-ofic); }
+  #toc-txt:empty, #toc-prazo:empty { display: none; }
+  /* no ciclo a ficha já diz o nome do item: o tocador fica só com o passo, a barra e os botões */
+  #app.tocando:not(.em-motion) #toc-tit { display: none; }
+  #toc-barra { display: flex; gap: 2px; align-items: center; }
+  #toc-barra span { flex: 1; min-width: 0; height: 16px; position: relative; cursor: pointer; }
+  #toc-barra span::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 4px; border-radius: 2px; background: rgba(143, 208, 255, 0.16); }
+  #toc-barra span.novo { margin-left: 6px; }
+  #toc-barra span.feito::before { background: rgba(143, 208, 255, 0.5); }
+  #toc-barra span:hover::before { background: rgba(143, 208, 255, 0.75); }
+  #toc-barra span i { position: absolute; left: 0; right: 0; top: 6px; height: 4px; border-radius: 2px; background: var(--c-cond); transform: scaleX(0); transform-origin: left center; will-change: transform; }
+  #toc-barra span.feito i { display: none; }
+  #toc-ctl { display: flex; align-items: center; gap: 4px; }
+  #toc-ctl button {
+    flex: none; min-width: 38px; height: 36px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center;
+    background: none; border: 1px solid transparent; border-radius: 3px; font-size: 12.5px; line-height: 1; color: #cfd8e8; white-space: nowrap;
+  }
+  #toc-ctl button:hover { background: rgba(143, 208, 255, 0.1); color: var(--ink); }
+  #toc-ctl button:disabled { opacity: 0.35; cursor: default; background: none; }
+  #toc-ctl button.ico { padding: 0; }
+  #toc-ctl svg { width: 16px; height: 16px; fill: currentColor; display: block; }
+  #toc-play { border-color: var(--fio-forte) !important; color: var(--ink) !important; }
+  #toc-play svg { display: none; }
+  #toc-play[data-e="tocando"] .i-pausa, #toc-play[data-e="pausado"] .i-toca, #toc-play[data-e="fim"] .i-volta { display: block; }
+  #toc-esp { flex: 1; }
+  #toc-vel { font-family: var(--mono) !important; font-variant-numeric: tabular-nums; min-width: 48px !important; }
+  #repouso {
+    position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); margin: 0; z-index: 3;
+    max-width: calc(100% - var(--lado-e) - var(--lado-d)); padding: 5px 9px; border: 1px solid var(--fio); border-radius: 3px;
+    background: var(--painel); font: 400 11px/1.35 var(--mono); color: var(--mute); text-align: center; pointer-events: none;
+  }
+  #repouso[hidden] { display: none; }
+  #app.tocando #repouso { bottom: var(--pe, 130px); }
+  @media (min-width: 761px) {
+    #app.em-motion #painel, #app.em-motion #dica { display: none; }
+  }
   #dica {
     position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); margin: 0;
     font: 400 11px/1.3 var(--mono); color: var(--mute); white-space: nowrap; pointer-events: none;
@@ -244,13 +292,19 @@
     #ficha { left: 8px; right: 8px; width: auto; top: auto; bottom: 62px; max-height: 44%; z-index: 4; }
     #vistas { left: 8px; right: 8px; transform: none; max-width: none; bottom: 8px; }
     #dica { display: none; }
-    #passeio { order: -2; }
+    #passeio, #motion-abre { order: -2; }
+    #toc { left: 8px; right: 8px; width: auto; transform: none; bottom: 8px; padding: 10px 12px 6px; gap: 6px; }
+    #toc-tit { font-size: 15.5px; }
+    #toc-txt { font-size: 13.5px; line-height: 1.4; }
+    #app.tocando #ficha { bottom: var(--pe, 120px); max-height: 40%; }
+    #repouso { bottom: 58px; }
     #vistas .sep { order: -1; }
     .rot { font-size: 10px; }
     .rot.motor, .rot.v.forte { font-size: 11.5px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .rot, #dica { transition: none; }
+    #toc-leg.entra { animation: none; }
   }
 </style>
 
@@ -310,8 +364,34 @@
     <button type="button" data-v="tramite" aria-pressed="false">Trâmite oficial</button>
     <button type="button" data-v="pos" aria-pressed="false">Depois do protocolo</button>
     <span class="sep" aria-hidden="true"></span>
-    <button type="button" id="passeio" aria-pressed="false">Percorrer o ciclo</button>
+    <button type="button" id="passeio">Percorrer o ciclo</button>
+    <button type="button" id="motion-abre">Visão em motion</button>
   </nav>
+
+  <p id="repouso" hidden>Cena em repouso para poupar energia. Toque ou mova o ponteiro para retomar.</p>
+
+  <section id="toc" class="vidro" hidden aria-label="Visão em motion">
+    <div id="toc-leg" aria-live="polite" aria-atomic="true">
+      <p id="toc-cap"></p>
+      <h2 id="toc-tit"></h2>
+      <p id="toc-txt"></p>
+      <p id="toc-prazo"></p>
+    </div>
+    <div id="toc-barra" aria-hidden="true"></div>
+    <div id="toc-ctl">
+      <button type="button" id="toc-ant" class="ico" aria-label="Anterior" title="Anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h1.8v11H3zM13.5 2.5v11L5.5 8z"/></svg></button>
+      <button type="button" id="toc-play" class="ico" data-e="tocando" aria-label="Pausar" title="Pausar">
+        <svg class="i-pausa" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>
+        <svg class="i-toca" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6L13.6 8z"/></svg>
+        <svg class="i-volta" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.6a5.4 5.4 0 1 0 5.2 6.9l-1.7-.5A3.6 3.6 0 1 1 8 4.4c.9 0 1.7.3 2.3.9L8.6 7H13V2.6l-1.4 1.4A5.4 5.4 0 0 0 8 2.6z"/></svg>
+      </button>
+      <button type="button" id="toc-prox" class="ico" aria-label="Próximo" title="Próximo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.2 2.5H13v11h-1.8zM2.5 2.5v11l8-5.5z"/></svg></button>
+      <span id="toc-esp"></span>
+      <button type="button" id="toc-vel" aria-label="Velocidade: 1 vez. Mudar">1×</button>
+      <button type="button" id="toc-ficha">Ficha</button>
+      <button type="button" id="toc-sai">Sair</button>
+    </div>
+  </section>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>

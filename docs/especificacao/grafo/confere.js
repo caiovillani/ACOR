@@ -5,11 +5,12 @@
 const fs = require('fs');
 const path = require('path');
 const G = require('./grafo-data.js');
-const dir = process.argv[2] || path.join(__dirname, '..');
+const dir = process.argv.slice(2).find(a => !a.startsWith('--')) || path.join(__dirname, '..');
 const esp = fs.readFileSync(path.join(dir, 'fundacao-m1-m3.md'), 'utf8');
 const mac = fs.readFileSync(path.join(dir, 'macrofluxo.md'), 'utf8');
 
 const falhas = [];
+const avisos = [];
 let feitas = 0;
 function confere(ok, msg) { feitas++; if (!ok) falhas.push(msg); }
 const ids = new Set(G.nos.map(n => n.id));
@@ -179,6 +180,8 @@ linRot.forEach(l => {
 const textos = [];
 G.nos.forEach(n => textos.push(n.rot, n.desc, n.base, n.aberto, n.curto));
 textos.push(...G.NAO_MOSTRA, G.FONTES_GERAIS, G.VERSAO, ...Object.values(G.FONTES), ...Object.values(G.TRILHAS));
+G.MOTION.forEach(q => textos.push(q.txt, q.titulo || ''));
+textos.push(...Object.values(G.CAPITULOS));
 ['app.js', 'shell.html'].forEach(f => { const p = path.join(__dirname, f); if (fs.existsSync(p)) textos.push(fs.readFileSync(p, 'utf8')); });
 const tudo = textos.join('\n');
 confere(!/\d{3}\.\d{3}\.\d{3}-\d{2}/.test(tudo), 'há algo com formato de CPF');
@@ -188,6 +191,86 @@ confere(!/\(\d{2}\)\s?\d{4,5}-?\d{4}/.test(tudo), 'há algo com formato de telef
 confere(!/\\\\\\\\[\w.-]+\\\\/.test(tudo) && !/[A-Z]:\\\\Users/.test(tudo), 'há caminho de rede ou de pasta pessoal');
 confere(!/\b(Dr|Dra|Sr|Sra)\.\s/.test(tudo), 'há tratamento pessoal, que costuma vir antes de um nome');
 confere(!textos.slice(0, G.nos.length * 5 + G.NAO_MOSTRA.length + 2).join('\n').includes('—'), 'há travessão nos textos do modelo');
+
+/* 11. Visão em motion: o roteiro, quadro a quadro */
+const R = require('./roteiro.js');
+const M = G.MOTION, caps = Object.keys(G.CAPITULOS);
+const porId = {}; G.nos.forEach(n => { porId[n.id] = n; });
+const vizinhos = id => new Set(G.arestas.filter(e => e.a === id || e.b === id).map(e => e.a === id ? e.b : e.a));
+confere(M.length > 0 && new Set(M.map(q => q.id)).size === M.length, 'motion: há quadro sem identificador ou com identificador repetido');
+confere(G.TEMPO.min > 0 && G.TEMPO.max > G.TEMPO.min && G.TEMPO.porPalavra > 0, 'motion: a regra de tempo é inválida');
+let capAnt = 0, tAnt = null, durTotal = 0, comAbertos = 0;
+const durs = [];
+M.forEach((q, i) => {
+  const onde = 'motion ' + q.id + ': ';
+  confere(q.id === 'Q' + String(i + 1).padStart(2, '0'), onde + 'identificador fora da ordem');
+  const ci = caps.indexOf(q.cap);
+  confere(ci >= 0, onde + 'capítulo desconhecido: ' + q.cap);
+  confere(ci >= capAnt, onde + 'capítulo fora da ordem'); capAnt = Math.max(capAnt, ci);
+  confere(!(q.foco && q.conj), onde + 'tem foco e conjunto ao mesmo tempo');
+  if (q.foco) confere(ids.has(q.foco), onde + 'foco sem item no modelo: ' + q.foco);
+  if (q.conj) confere(q.conj.length > 0 && q.conj.every(id => ids.has(id)), onde + 'conjunto vazio ou com item fora do modelo');
+  if (!q.foco && !q.conj) confere(i === 0 || i === M.length - 1, onde + 'só o primeiro e o último quadro podem ficar sem destaque');
+  confere(!!(q.titulo || q.foco), onde + 'sem título e sem foco');
+  if (q.laco) confere(!!q.titulo && !!q.lig, onde + 'quadro de volta precisa de título e de caminho');
+  if (q.lig) {
+    confere(q.lig.length === 2 && tem(q.lig[0], q.lig[1]), onde + 'o caminho não é uma ligação do modelo: ' + q.lig.join(' > '));
+    confere(q.lig.includes(q.foco), onde + 'o caminho não toca o item em foco');
+    const e = G.arestas.find(x => x.a === q.lig[0] && x.b === q.lig[1]);
+    if (e) confere(q.laco ? e.rel === 'volta' : e.rel !== 'volta', onde + (q.laco ? 'quadro de volta com ligação que não é de volta' : 'ligação de volta fora de um quadro de volta'));
+    if (q.laco) confere(i > 0 && M[i - 1].foco === q.lig[0], onde + 'a volta tem de vir logo depois do quadro do item de origem');
+  }
+  if (q.enq) {
+    confere(q.enq.every(id => ids.has(id)), onde + 'assunto do enquadramento com item fora do modelo');
+    confere(q.enq.includes(q.foco) && (!q.lig || q.lig.every(id => q.enq.includes(id))), onde + 'o assunto do enquadramento não inclui o foco e as pontas do caminho');
+  } else confere(!q.foco, onde + 'quadro com foco precisa dizer o assunto do enquadramento');
+  const c = q.cam || {};
+  confere(c.t >= -0.6 && c.t <= 0.6, onde + 'giro da câmera fora do limite');
+  confere(c.f >= 0.85 && c.f <= 1.4, onde + 'altura da câmera fora do limite');
+  confere(c.zoom > 0.3 && c.zoom <= 0.95, onde + 'folga do enquadramento fora do limite');
+  confere(c.dmin === undefined || (c.dmin >= 10 && c.dmin <= 20), onde + 'distância mínima fora do limite');
+  if (tAnt !== null) confere(Math.abs(c.t - tAnt) <= 0.35, onde + 'giro maior que 0,35 radiano de um quadro para o outro');
+  tAnt = c.t;
+  const txt = q.txt || '';
+  confere(txt.length > 0 && txt.length <= 200 && R.palavras(txt) <= 40, onde + 'legenda vazia ou longa demais');
+  confere(/[.!?]$/.test(txt) && !/[—–]/.test(txt) && !/\s{2}/.test(txt), onde + 'legenda com travessão, espaço duplo ou sem ponto final');
+  if (txt.includes('{abertos}')) comAbertos++;
+  /* a legenda só nomeia motores e etapas que estão no quadro ou ligados ao item em foco */
+  const perto = new Set([q.foco, ...(q.lig || []), ...(q.enq || []), ...(q.conj || [])].filter(Boolean));
+  if (q.foco) vizinhos(q.foco).forEach(v => perto.add(v));
+  (txt.match(/\b(M\d{1,2}|E\d{2})\b/g) || []).forEach(m => confere(perto.has(m), onde + 'a legenda cita ' + m + ', que não está no quadro nem ligado ao foco'));
+  const d = R.duracao(G, txt.replace('{abertos}', '13'));
+  confere(d >= G.TEMPO.min && d <= G.TEMPO.max, onde + 'tempo fora do limite');
+  durs.push(d); durTotal += d;
+});
+confere(comAbertos === 1, 'motion: a contagem de perguntas em aberto deve aparecer em um só quadro');
+confere(caps.every(c => M.some(q => q.cap === c)), 'motion: há capítulo sem quadro');
+/* os quadros do processo, fora as voltas, seguem o roteiro do ciclo, na mesma ordem */
+const passosMotion = M.filter(q => q.foco && !q.laco).map(q => q.foco);
+confere(igual(passosMotion, G.ROTEIRO), 'motion: os quadros com foco não seguem o roteiro do ciclo: ' + passosMotion.join(' '));
+/* cada passo do roteiro segue uma ligação do modelo a partir do passo anterior ou chega nele */
+M.filter(q => q.foco && !q.laco && q.lig).forEach(q => {
+  confere(q.lig[1] === q.foco || q.lig[0] === q.foco, 'motion ' + q.id + ': o caminho não chega ao foco nem sai dele');
+});
+/* As legendas foram lidas contra o modelo, uma a uma. O arquivo legendas-lidas.json guarda a marca de
+   cada leitura: um resumo da legenda e da descrição do item em foco. Se a legenda ou a descrição mudar,
+   a marca deixa de bater e a conferência falha, até alguém reler e rodar: node confere.js --legendas-lidas */
+const marca = q => require('crypto').createHash('sha1').update(q.txt + '|' + (q.foco ? porId[q.foco].desc : '') + '|' + (q.lig || []).join('>')).digest('hex').slice(0, 10);
+const arqLidas = path.join(__dirname, 'legendas-lidas.json');
+if (process.argv.includes('--legendas-lidas')) {
+  const o = { lidasEm: new Date().toISOString().slice(0, 10), quadros: {} };
+  M.forEach(q => { o.quadros[q.id] = marca(q); });
+  fs.writeFileSync(arqLidas, JSON.stringify(o, null, 2) + '\n');
+}
+if (fs.existsSync(arqLidas)) {
+  const lidas = JSON.parse(fs.readFileSync(arqLidas, 'utf8')).quadros;
+  M.forEach(q => confere(lidas[q.id] === marca(q), 'motion ' + q.id + ': a legenda ou a descrição de ' + (q.foco || 'o quadro') + ' mudou depois da última leitura. Releia a legenda contra o modelo e rode node confere.js --legendas-lidas'));
+  confere(Object.keys(lidas).length === M.length, 'motion: legendas-lidas.json tem quadro que não existe mais');
+} else avisos.push('legendas-lidas.json não existe. Leia as legendas contra o modelo e rode node confere.js --legendas-lidas.');
+/* o roteiro em Markdown está em dia com o modelo */
+const arqRot = path.join(__dirname, 'roteiro-motion.md');
+if (fs.existsSync(arqRot)) confere(fs.readFileSync(arqRot, 'utf8') === R.gerar(G), 'roteiro-motion.md está diferente do modelo. Rode node build.js');
+else avisos.push('roteiro-motion.md não existe. Rode node build.js.');
 
 /* Resumo */
 const porTipo = {}, porRel = {}, porFam = {};
@@ -199,6 +282,8 @@ console.log('Ligações por relação: ' + JSON.stringify(porRel));
 console.log('Ligações por família: ' + JSON.stringify(porFam));
 console.log('Soma das janelas E03 a E10: I ' + soma.I.join(' a ') + ', II ' + soma.II.join(' a ') + ', III ' + soma.III.join(' a ') + '.');
 console.log('Setas lidas no macrofluxo: ' + setas.length + '. Menor distância entre itens: ' + menor.toFixed(2) + '.');
-console.log('Conferências feitas: ' + feitas + '. Falhas: ' + falhas.length + '.');
+console.log('Visão em motion: ' + M.length + ' quadros, ' + Math.floor(durTotal / 60) + ' min ' + String(Math.round(durTotal % 60)).padStart(2, '0') + ' s na velocidade normal. Quadro mais curto: ' + Math.min(...durs).toFixed(1) + ' s. Mais longo: ' + Math.max(...durs).toFixed(1) + ' s.');
+avisos.forEach(a => console.log('AVISO: ' + a));
+console.log('Conferências feitas: ' + feitas + '. Falhas: ' + falhas.length + '. Avisos: ' + avisos.length + '.');
 falhas.forEach(f => console.log('FALHA: ' + f));
 process.exit(falhas.length ? 1 : 0);
