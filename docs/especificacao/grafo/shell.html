@@ -310,6 +310,14 @@
     #vistas .sep { order: -1; }
     .rot { font-size: 10px; }
     .rot.motor, .rot.v.forte { font-size: 11.5px; }
+    /* se a letra do aparelho for maior, os botões passam para a linha de baixo em vez de sair da tela */
+    #toc-ctl { flex-wrap: wrap; row-gap: 2px; }
+  }
+  /* celular estreito, de 320 a 380 px: os sete botões do tocador cabem numa linha */
+  @media (max-width: 380px) {
+    #toc-ctl { gap: 2px; }
+    #toc-ctl button { min-width: 34px; padding: 0 6px; }
+    #toc-vel { min-width: 40px !important; }
   }
   @media (prefers-reduced-motion: reduce) {
     .rot, #dica { transition: none; }

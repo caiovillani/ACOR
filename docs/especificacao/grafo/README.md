@@ -28,6 +28,7 @@ Página publicada: <https://claude.ai/artifact/AuxoPVxpJZQoGNKosEhi4B>. O endere
 | `teste.js` e `teste2.js` | Testes da página em navegador sem tela (Playwright): cena, teclado, página sem a cena, perda do contexto gráfico e erro de shader |
 | `teste3-quadros.js`, `teste3-controles.js` e `teste3-modos.js` | Testes do tocador: enquadramento dos 33 quadros, controles, economia de energia, botão Movimento, movimento reduzido e ciclo. `lib3.js` é a parte comum |
 | `teste4-viagem.js` | Teste da viagem da câmera: o assunto fica na área livre no começo, no meio e no fim de cada quadro, e a câmera anda entre as três medidas |
+| `teste4-estreito.js` | Teste do tocador em celular estreito: os botões cabem no tocador e na tela, de 320 a 400 px de largura |
 | `mede-movimento.js` | Mede, em tempo real, em que parte do tempo a cena anda na tela durante o motion |
 
 ## Como usar
@@ -40,6 +41,7 @@ node teste3-quadros.js desk      # ou fone, ou tablet
 node teste3-controles.js desk    # ou fone
 node teste3-modos.js
 node teste4-viagem.js desk       # ou fone, ou tablet
+node teste4-estreito.js
 node mede-movimento.js desk x 60 # ou fone; troque x por reduz para simular aparelho que pede menos movimento
 ```
 
@@ -108,4 +110,5 @@ A conferência não cobre o sentido das legendas do motion: elas foram lidas con
 | 01/12/2026 | 4 | No motion, a câmera passou a andar durante todo o quadro: gira em torno do assunto e se aproxima, e o voo chega numa câmera que já está andando. A regra é `MOVIMENTO.viagem` | O coordenador relatou que o motion não tinha movimento. A medida confirmou: na versão 3 a cena andava em 19% do tempo, só nos voos entre os quadros |
 | 01/12/2026 | 4 | O ponto de luz refaz o caminho enquanto o quadro está na tela. A regra é `MOVIMENTO.luz` | Na versão 3 ele passava uma vez, durante o voo |
 | 01/12/2026 | 4 | O tocador ganhou o botão Movimento. Se o aparelho pede menos movimento, o motion abre com o movimento desligado, avisa e mostra o botão "Ligar o movimento" | Na versão 3, o aparelho que pede menos movimento tirava todo o movimento sem aviso: a cena andava em 3% do tempo |
+| 01/12/2026 | 4 | Em celular de 320 a 380 px de largura, os botões do tocador ficaram mais estreitos. Se a letra do aparelho for maior, eles passam para a linha de baixo. Entrou `teste4-estreito.js` | Com o botão Movimento, os botões não cabiam em tela de 360 px ou menos, e o botão Sair saía do tocador. A revisão automática do PR nº 5 apontou, e a medida confirmou |
 | 01/12/2026 | 4 | Entraram `teste4-viagem.js` e `mede-movimento.js`, e `confere.js` passou a conferir os limites da viagem e do ponto de luz | A versão 3 não media o movimento na tela |
