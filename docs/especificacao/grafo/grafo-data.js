@@ -412,7 +412,7 @@ var GRAFO = (function () {
     'O fluxo de dispensa e de inexigibilidade (Resolução 07, art. 5º), que ainda não foi desenhado.',
     'Os passos internos da fase externa, que são da Gerência de Compras e Licitações.',
     'O motor atual do nucleo-gestor, as skills do repositório Extrema e os processos já feitos, que ficam como acervo e casos de teste.',
-    'Qual das duas pastas do ACOR no laptop é o clone oficial (especificação, pergunta 1).'
+    'Como a pasta oficial do ACOR no laptop, a que fica dentro de Nucleo-Gestor, se une a este repositório (especificação, pergunta 1).'
   ];
   var FONTES_GERAIS = 'Documento central (seções 9, 12.5 e 13), ADR-0001, especificação da fundação e macrofluxo (PR nº 3 do ACOR) e Resolução SMS nº 07/2026, lida na transcrição por OCR. Em divergência, o PDF da norma prevalece.';
   var VERSAO = 'Versão 3, de 30/11/2026, com a visão em motion';

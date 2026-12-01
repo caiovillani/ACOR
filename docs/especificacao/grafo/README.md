@@ -99,4 +99,5 @@ A conferência não cobre o sentido das legendas do motion: elas foram lidas con
 | 30/11/2026 | 3 | No celular, o painel fecha ao abrir o tocador, e a ficha fica acima dele | A ficha ficava coberta pelo painel |
 | 30/11/2026 | 3 | Economia de energia: sem ação por 20 s, a cena desenha a cerca de 30 quadros por segundo. Sem ação por 3 minutos, ela para de desenhar até alguém mexer | A cena desenhava sem parar, mesmo sem ninguém mexer |
 | 30/11/2026 | 3 | A qualidade da imagem volta a subir quando sobra folga. A página deixou de pedir a placa de vídeo de alto desempenho | A qualidade só baixava, e o pedido de alto desempenho gasta mais bateria |
+| 30/11/2026 | 3 | Em "o que o grafo não mostra", a pergunta sobre qual pasta ACOR do laptop é a oficial deu lugar à pergunta sobre como unir essa pasta a este repositório | O coordenador definiu que a oficial é a que fica dentro de Nucleo-Gestor |
 | 30/11/2026 | 3 | `confere.js` passou a conferir o roteiro do motion, e as regras de tempo, de movimento e de energia foram para `grafo-data.js` | O roteiro tem de seguir o modelo, e as regras ficam num só lugar |
