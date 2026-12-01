@@ -248,7 +248,7 @@ Ordem de construção **[proposta]**: M1 com a Resolução 07 e os dois Decretos
 
 ## 8. Perguntas em aberto
 
-1. Qual das duas pastas ACOR do laptop é o clone oficial deste repositório? (ADR-0001)
+1. Como unir a pasta ACOR oficial do laptop com este repositório? Em 30/11/2026 o coordenador definiu que a oficial é a que fica dentro de Nucleo-Gestor. O histórico dela não está neste repositório. (ADR-0001)
 2. Qual é o caminho da pasta restrita?
 3. Onde a Resolução 07 diz "dias", sem "úteis", contam-se dias corridos?
 4. A ordenadora de despesas da E09 e a Secretária da E10 são a mesma autoridade? A norma descreve as duas etapas em separado.

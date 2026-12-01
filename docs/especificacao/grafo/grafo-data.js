@@ -1,7 +1,7 @@
 /* Modelo do grafo do sistema novo de compras da CMSMRI.
    Fontes: documento central (seções 9, 12.5 e 13), ADR-0001, especificação da fundação e macrofluxo
    (PR nº 3 do ACOR), Resolução SMS nº 07/2026 (transcrição por OCR). Proposta de 30/11/2026.
-   Nenhum motor foi construído. Versão 2 do modelo, depois da auditoria de 30/11/2026.
+   Nenhum motor foi construído. Versão 3 do modelo: versão 2, da auditoria de 30/11/2026, mais o roteiro da visão em motion.
    O arquivo confere.js compara este modelo com a especificação e com o macrofluxo. */
 var GRAFO = (function () {
   var Y = { N: -6, F: -2, M: 2, O: 6 };
@@ -304,15 +304,119 @@ var GRAFO = (function () {
   nos.forEach(function (n) { n.aberto = ABERTO[n.id] || ''; });
   Object.keys(ABERTO).forEach(function (k) { if (!nos.some(function (n) { return n.id === k; })) throw new Error('ABERTO sem item: ' + k); });
 
+  /* Visão em motion: o roteiro, quadro a quadro.
+     Cada quadro diz o capítulo, o item em foco (foco) ou o conjunto em destaque (conj), a ligação
+     percorrida (lig, de origem a destino, que tem de existir no modelo), o enquadramento e a legenda.
+     O enquadramento não é uma posição fixa: é o assunto (enq, os itens que têm de caber na área livre
+     da tela; sem enq, vale o conj ou a cena inteira), o ângulo da câmera (t = giro, f = altura, em
+     radianos), a folga (zoom = fração da área livre que o assunto ocupa) e a distância mínima (dmin).
+     Quando o assunto está numa só camada, a câmera baixa até ficar sob a camada de cima, para não
+     olhar através dela; livre: true desliga essa regra no quadro.
+     A página calcula a posição da câmera para a tela de quem vê, e por isso o mesmo quadro serve ao
+     computador e ao celular. O título de um quadro com foco é o nome do item. O tempo de cada quadro é calculado pelo tamanho da legenda. Os quadros com laco: true
+     são voltas do processo e não contam como passo do ciclo. As legendas só repetem o que o modelo diz. */
+  var CAPITULOS = {
+    abre: 'Abertura', plan: 'Planejamento', prep: 'Fase preparatória',
+    tram: 'Trâmite na Secretaria de Saúde', pos: 'Depois do protocolo', fecho: 'Fecho'
+  };
+  function idsDe(f) { return nos.filter(f).map(function (n) { return n.id; }); }
+  /* Tempo de cada quadro, em segundos: uma base para o voo da câmera mais o tempo de leitura da legenda,
+     a cerca de 200 palavras por minuto, entre um mínimo e um máximo. Vale para o motion e para o ciclo. */
+  var TEMPO = { base: 2.2, porPalavra: 0.3, min: 4.5, max: 11 };
+  /* Regras de movimento, iguais em todos os quadros. Voo: a câmera leva de min a max segundos, conforme
+     a distância, o giro e a mudança de aproximação, e 'curto' ao retomar de uma pausa. Deriva: giro
+     leve enquanto o quadro espera. Energia: sem ação por ocioMs, a cena desenha a quadrosOcioso por
+     segundo; sem ação por repousoMs, para de desenhar até alguém mexer. */
+  var MOVIMENTO = {
+    voo: { min: 1.3, max: 2.8, curto: 1.0, base: 1.0, porDistancia: 0.045, porGiro: 0.9, porZoom: 0.012, arcoMax: 8 },
+    deriva: { amplitude: 0.03, ritmo: 0.22 },
+    velocidades: [1, 1.5, 0.75],
+    energia: { ocioMs: 20000, repousoMs: 180000, quadrosOcioso: 30 }
+  };
+  var MOTION = [
+    { cap: 'abre', titulo: 'Quatro camadas', cam: { t: -0.36, f: 1.2, zoom: 0.92 },
+      txt: 'Este é o desenho do sistema novo de compras da CMSMRI. São quatro camadas: normas, fundação, motores e processo oficial. É a proposta de 30/11/2026. Nada foi construído ainda.' },
+    { cap: 'abre', titulo: 'Normas', conj: idsDe(function (n) { return n.g === 'norma'; }), cam: { t: -0.3, f: 0.98, zoom: 0.8, livre: true },
+      txt: 'Na base ficam as normas: a Lei 14.133, a LGPD, os decretos, a Resolução SMS nº 07/2026 e os checklists da Gerência. As regras vêm daqui.' },
+    { cap: 'abre', titulo: 'Fundação', conj: ['M1', 'M2', 'M3'], cam: { t: -0.22, f: 1.18, zoom: 0.55 },
+      txt: 'A fundação tem três motores. O M1 guarda as normas e extrai as regras. O M2 cria o dado único de cada processo. O M3 modela as etapas com prazo e calcula atraso, congelamento e próximo passo.' },
+    { cap: 'abre', titulo: 'Motores e processo oficial', conj: idsDe(function (n) { return n.g === 'prep' || n.g === 'pos' || n.g === 'etapa'; }), cam: { t: -0.12, f: 1.12, zoom: 0.88 },
+      txt: 'Acima ficam os motores, do M4 ao M12, e o processo oficial, com as etapas do art. 4º e os setores da Secretaria de Saúde.' },
+
+    { cap: 'plan', foco: 'pca', cam: { t: -0.42, f: 1.26, zoom: 0.45, dmin: 15 }, enq: ['pca', 'M4'],
+      txt: 'O ciclo começa no Plano de Contratações Anual. O sistema referencia o plano e não o duplica.' },
+
+    { cap: 'prep', foco: 'M4', lig: ['pca', 'M4'], cam: { t: -0.38, f: 1.26, zoom: 0.5, dmin: 15 }, enq: ['pca', 'M4', 'M5'],
+      txt: 'O M4 decide a trilha e o rito do processo. Gera a lista de documentos exigidos.' },
+    { cap: 'prep', foco: 'M5', lig: ['M4', 'M5'], cam: { t: -0.32, f: 1.26, zoom: 0.5, dmin: 15 }, enq: ['M4', 'M5', 'M6', 'inst'],
+      txt: 'O M5 confere a demanda contra PMS, PAS, LOA e PCA. Se ela não está no plano, exige a justificativa e marca a aprovação do Prefeito.' },
+    { cap: 'prep', foco: 'M6', lig: ['M5', 'M6'], cam: { t: -0.26, f: 1.26, zoom: 0.55, dmin: 15 }, enq: ['M5', 'M6', 'M7', 'pncp', 'tabmun'],
+      txt: 'O M6 busca preços, monta a cesta e calcula o preço de referência. No credenciamento, usa a Tabela Municipal.' },
+    { cap: 'prep', foco: 'M7', lig: ['M6', 'M7'], cam: { t: -0.18, f: 1.24, zoom: 0.62, dmin: 15 }, enq: ['M6', 'M7', 'M8', 'memo', 'parecer'],
+      txt: 'O M7 gera as peças nos modelos dos Anexos da Resolução 07: Memorando, DFD, ETP, Mapa de Risco, TR e a minuta do Parecer do Ordenador.' },
+    { cap: 'prep', foco: 'M8', lig: ['M7', 'M8'], cam: { t: -0.1, f: 1.24, zoom: 0.62, dmin: 15 }, enq: ['M7', 'M8', 'aprov', 'memo', 'parecer'],
+      txt: 'O M8 confere cada peça contra as regras do M1, a coerência entre peças, a linguagem e a LGPD. Classifica os achados por gravidade.' },
+    { cap: 'prep', foco: 'M7', lig: ['M8', 'M7'], laco: true, titulo: 'Volta para correção', cam: { t: -0.16, f: 1.2, zoom: 0.62, dmin: 14 }, enq: ['M7', 'M8', 'memo', 'parecer'],
+      txt: 'Com erro grave, o M8 bloqueia a entrega e a peça volta ao M7. Gerar, conferir e corrigir se repetem até não haver erro grave.' },
+    { cap: 'prep', foco: 'aprov', lig: ['M8', 'aprov'], cam: { t: 0.04, f: 1.26, zoom: 0.45, dmin: 13 }, enq: ['M8', 'aprov', 'M9'],
+      txt: 'A peça só vai para assinatura quando a conferência não acha erro grave. A assinatura é sempre humana.' },
+    { cap: 'prep', foco: 'M9', lig: ['aprov', 'M9'], cam: { t: 0.08, f: 1.32, zoom: 0.55, dmin: 15 }, enq: ['aprov', 'M9', 'rede', 'E01'],
+      txt: 'O M9 monta o pacote: a pasta em Word para a pasta de rede, a lista para impressão, o mapa de assinaturas e o registro do que foi entregue.' },
+
+    { cap: 'tram', foco: 'E01', lig: ['M9', 'E01'], cam: { t: -0.12, f: 1.24, zoom: 0.6, dmin: 15 }, enq: ['M9', 'E01', 'req'],
+      txt: 'O processo entra no trâmite oficial. O memorando segue com DFD, ETP, Mapa de Risco e TR, em papel e na pasta de rede.' },
+    { cap: 'tram', foco: 'E02', lig: ['E01', 'E02'], cam: { t: -0.08, f: 1.04, zoom: 0.5, dmin: 14 }, enq: ['E01', 'E02', 'gab'],
+      txt: 'A Secretária de Saúde valida o objeto e aprova a continuidade.' },
+    { cap: 'tram', foco: 'E03', lig: ['E02', 'E03'], cam: { t: -0.04, f: 1.04, zoom: 0.5, dmin: 14 }, enq: ['E02', 'E03', 'dg'],
+      txt: 'A Diretoria Geral dá entrada na planilha de controle e despacha ao Núcleo.' },
+    { cap: 'tram', foco: 'E04', lig: ['E03', 'E04'], cam: { t: 0, f: 1.04, zoom: 0.5, dmin: 14 }, enq: ['E03', 'E04', 'nuc'],
+      txt: 'O Núcleo registra a entrada no setor de compras.' },
+    { cap: 'tram', foco: 'E05', lig: ['E04', 'E05'], cam: { t: 0.04, f: 1.04, zoom: 0.5, dmin: 14 }, enq: ['E04', 'E05', 'nuc'],
+      txt: 'O Núcleo confere as peças contra o modelo e os arquivos editáveis.' },
+    { cap: 'tram', foco: 'E05', lig: ['E05', 'M7'], laco: true, titulo: 'Devolução', cam: { t: -0.14, f: 1.22, zoom: 0.62, dmin: 15 }, enq: ['E05', 'M7'],
+      txt: 'Se as peças divergem, o Núcleo devolve, e o prazo congela. No desenho, a devolução volta ao M7, que gera as peças.' },
+    { cap: 'tram', foco: 'E06', lig: ['E05', 'E06'], cam: { t: 0.08, f: 1.04, zoom: 0.5, dmin: 14 }, enq: ['E05', 'E06', 'nuc'],
+      txt: 'O Núcleo faz a pesquisa de preços e monta a grade. No credenciamento com Tabela Municipal, não há cotação.' },
+    { cap: 'tram', foco: 'E07', lig: ['E06', 'E07'], cam: { t: 0.12, f: 1.04, zoom: 0.5, dmin: 14 }, enq: ['E06', 'E07', 'fin'],
+      txt: 'O Setor Orçamentário e Financeiro indica a ficha orçamentária e confere o planejamento.' },
+    { cap: 'tram', foco: 'E08', lig: ['E07', 'E08'], cam: { t: 0.16, f: 1.04, zoom: 0.5, dmin: 14 }, enq: ['E07', 'E08', 'nuc', 'dg'],
+      txt: 'O Núcleo revisa e encaminha à Diretora Geral para ciência.' },
+    { cap: 'tram', foco: 'E09', lig: ['E08', 'E09'], cam: { t: 0.2, f: 1.04, zoom: 0.5, dmin: 14 }, enq: ['E08', 'E09', 'ord'],
+      txt: 'A ordenadora de despesas aprecia e assina o prosseguimento.' },
+    { cap: 'tram', foco: 'E10', lig: ['E09', 'E10'], cam: { t: 0.24, f: 1.04, zoom: 0.5, dmin: 14 }, enq: ['E09', 'E10', 'gab', 'nuc'],
+      txt: 'A Secretária aprova por parecer de ciência e aceite. O setor de compras protocola na Gerência.' },
+    { cap: 'tram', foco: 'E11', lig: ['E10', 'E11'], cam: { t: 0.28, f: 1.04, zoom: 0.55, dmin: 14 }, enq: ['E10', 'E11', 'ibtech', 'amm'],
+      txt: 'O Núcleo e a área técnica acompanham o status no Ibtech e no AMM Licita.' },
+
+    { cap: 'pos', foco: 'M10', lig: ['M10', 'E11'], cam: { t: 0.3, f: 1.28, zoom: 0.6, dmin: 15 }, enq: ['M10', 'E11', 'ibtech', 'amm'],
+      txt: 'O M10 registra o status semanal no Ibtech e no AMM Licita, compara com os prazos do M3 e gera alertas.' },
+    { cap: 'pos', foco: 'fext', lig: ['E10', 'fext'], cam: { t: 0.34, f: 1.04, zoom: 0.5, dmin: 14 }, enq: ['E10', 'fext', 'ger'],
+      txt: 'Depois do protocolo vem a fase externa, com a seleção do fornecedor. Quem conduz é a Gerência de Compras e Licitações.' },
+    { cap: 'pos', foco: 'M11', lig: ['M11', 'fext'], cam: { t: 0.38, f: 1.28, zoom: 0.55, dmin: 15 }, enq: ['M11', 'fext', 'c_ext'],
+      txt: 'O M11 prepara as respostas técnicas a esclarecimentos e impugnações, o parecer de conformidade das propostas e a análise de atestados.' },
+    { cap: 'pos', foco: 'contrato', lig: ['fext', 'contrato'], cam: { t: 0.42, f: 1.04, zoom: 0.45, dmin: 14 }, enq: ['fext', 'contrato'],
+      txt: 'Depois da fase externa vêm o contrato e a execução, do contrato assinado ao encerramento.' },
+    { cap: 'pos', foco: 'M12', lig: ['M12', 'contrato'], cam: { t: 0.46, f: 1.28, zoom: 0.55, dmin: 15 }, enq: ['M12', 'contrato', 'c_exec'],
+      txt: 'O M12 controla vigência, gestor e fiscais, medições, aditivos, reajuste, sanções e encerramento.' },
+
+    { cap: 'fecho', titulo: 'Rotinas cíclicas', conj: ['r1', 'r2', 'r3', 'r4'], cam: { t: 0.18, f: 1.12, zoom: 0.8 },
+      txt: 'Quatro rotinas se repetem: a maturação de cada peça, o acompanhamento semanal, a vigilância das normas e os prazos de contrato.' },
+    { cap: 'fecho', titulo: 'Perguntas em aberto', conj: idsDe(function (n) { return !!n.aberto; }), cam: { t: -0.1, f: 1.18, zoom: 0.92 },
+      txt: '{abertos} itens têm pergunta em aberto. Na cena, cada um leva um anel tracejado branco. O desenho não trata essas perguntas como decididas.' },
+    { cap: 'fecho', titulo: 'Fim', cam: { t: -0.36, f: 1.2, zoom: 0.86 },
+      txt: 'Este é o desenho da proposta. Nenhum motor foi construído. Para ver um item e as suas ligações, clique nele.' }
+  ];
+  MOTION.forEach(function (q, i) { q.id = 'Q' + (i < 9 ? '0' : '') + (i + 1); });
+
   var NAO_MOSTRA = [
     'O fluxo de dispensa e de inexigibilidade (Resolução 07, art. 5º), que ainda não foi desenhado.',
     'Os passos internos da fase externa, que são da Gerência de Compras e Licitações.',
     'O motor atual do nucleo-gestor, as skills do repositório Extrema e os processos já feitos, que ficam como acervo e casos de teste.',
-    'Qual das duas pastas do ACOR no laptop é o clone oficial (especificação, pergunta 1).'
+    'Como a pasta oficial do ACOR no laptop, a que fica dentro de Nucleo-Gestor, se une a este repositório (especificação, pergunta 1).'
   ];
   var FONTES_GERAIS = 'Documento central (seções 9, 12.5 e 13), ADR-0001, especificação da fundação e macrofluxo (PR nº 3 do ACOR) e Resolução SMS nº 07/2026, lida na transcrição por OCR. Em divergência, o PDF da norma prevalece.';
-  var VERSAO = 'Versão 2, de 30/11/2026, depois da auditoria';
+  var VERSAO = 'Versão 3, de 30/11/2026, com a visão em motion';
 
-  return { PRAZOS: PRAZOS, TRILHAS: TRILHAS, NAO_MOSTRA: NAO_MOSTRA, FONTES_GERAIS: FONTES_GERAIS, VERSAO: VERSAO, nos: nos, arestas: arestas, GRUPOS: GRUPOS, FAMILIAS: FAMILIAS, REL: REL, CAMADAS: CAMADAS, FONTES: FONTES, ROTEIRO: ROTEIRO, Y: Y };
+  return { PRAZOS: PRAZOS, TRILHAS: TRILHAS, NAO_MOSTRA: NAO_MOSTRA, FONTES_GERAIS: FONTES_GERAIS, VERSAO: VERSAO, nos: nos, arestas: arestas, GRUPOS: GRUPOS, FAMILIAS: FAMILIAS, REL: REL, CAMADAS: CAMADAS, FONTES: FONTES, ROTEIRO: ROTEIRO, MOTION: MOTION, CAPITULOS: CAPITULOS, TEMPO: TEMPO, MOVIMENTO: MOVIMENTO, Y: Y };
 })();
 if (typeof module !== 'undefined') { module.exports = GRAFO; }

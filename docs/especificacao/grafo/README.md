@@ -1,8 +1,15 @@
 # Grafo do sistema novo
 
-Situação: proposta para revisão, versão 2, de 30/11/2026.
+Situação: proposta para revisão, versão 3, de 30/11/2026.
 
 Esta pasta guarda as fontes da página que desenha o sistema novo de compras da CMSMRI em três dimensões. A página mostra quatro camadas: as normas, a fundação (M1 a M3), os motores (M4 a M12) e o processo oficial da Secretaria de Saúde. Nenhum motor foi construído. O desenho é da arquitetura proposta.
+
+A página tem duas formas de percorrer o desenho sem clicar item por item:
+
+- **Percorrer o ciclo**: passa pelos 24 passos do processo, do PCA ao M12, e abre a ficha de cada um.
+- **Visão em motion**: conta o sistema em 33 quadros, com câmera dirigida e legenda. O roteiro, quadro a quadro, está em [roteiro-motion.md](roteiro-motion.md).
+
+As duas usam o mesmo tocador: pausa, anterior, próximo, velocidade e barra de progresso.
 
 Página publicada: <https://claude.ai/artifact/AuxoPVxpJZQoGNKosEhi4B>. O endereço é privado. Só abre para o dono e para quem ele convidar.
 
@@ -10,26 +17,37 @@ Página publicada: <https://claude.ai/artifact/AuxoPVxpJZQoGNKosEhi4B>. O endere
 
 | Arquivo | O que é |
 | --- | --- |
-| `grafo-data.js` | O modelo: itens, ligações, prazos por trilha, perguntas em aberto e fontes. É o único arquivo que muda quando a arquitetura muda |
-| `app.js` | A cena (three.js r160 e shaders em GLSL), a legenda, o índice e as fichas |
+| `grafo-data.js` | O modelo: itens, ligações, prazos por trilha, perguntas em aberto e fontes. Também o roteiro do ciclo (`ROTEIRO`), o roteiro do motion (`MOTION`) e as regras de tempo, de movimento e de energia (`TEMPO` e `MOVIMENTO`). É o único arquivo que muda quando a arquitetura ou o roteiro muda |
+| `app.js` | A cena (three.js r160 e shaders em GLSL), a legenda, o índice, as fichas, o tocador e o cálculo da câmera de cada quadro |
 | `shell.html` | A estrutura e o estilo da página |
-| `build.js` | Junta os três arquivos acima em `grafo-sistema-novo.html` |
-| `confere.js` | Compara o modelo com a especificação da fundação e com o macrofluxo |
-| `teste.js` e `teste2.js` | Testes da página em navegador sem tela (Playwright) |
+| `build.js` | Junta os três arquivos acima em `grafo-sistema-novo.html` e gera `roteiro-motion.md` |
+| `roteiro.js` | Gera o texto do roteiro do motion a partir do modelo |
+| `roteiro-motion.md` | O roteiro do motion, quadro a quadro. É gerado. Não edite à mão |
+| `legendas-lidas.json` | A marca da última leitura de cada legenda do motion contra o modelo |
+| `confere.js` | Compara o modelo com a especificação da fundação e com o macrofluxo, e confere o roteiro do motion |
+| `teste.js` e `teste2.js` | Testes da página em navegador sem tela (Playwright): cena, teclado, página sem a cena, perda do contexto gráfico e erro de shader |
+| `teste3-quadros.js`, `teste3-controles.js` e `teste3-modos.js` | Testes do tocador: enquadramento dos 33 quadros, controles, economia de energia, movimento reduzido e ciclo. `lib3.js` é a parte comum |
 
 ## Como usar
 
 ```
-node confere.js      # confere o modelo. Sai com código 1 se houver falha
-node build.js        # gera grafo-sistema-novo.html e teste.html
-node teste2.js       # precisa do Playwright com Chromium
+node confere.js                  # confere o modelo e o roteiro. Sai com código 1 se houver falha
+node build.js                    # gera grafo-sistema-novo.html, teste.html e roteiro-motion.md
+node teste2.js                   # precisa do Playwright com Chromium
+node teste3-quadros.js desk      # ou fone, ou tablet
+node teste3-controles.js desk    # ou fone
+node teste3-modos.js
 ```
 
 Os arquivos gerados não entram no git.
 
 ## Quando atualizar
 
-Atualize `grafo-data.js` quando mudar um motor, uma etapa, um prazo, uma norma ou uma pergunta em aberto em [fundacao-m1-m3.md](../fundacao-m1-m3.md) ou em [macrofluxo.md](../macrofluxo.md). Depois rode `confere.js`, rode `build.js` e publique a página de novo no mesmo endereço.
+Atualize `grafo-data.js` quando mudar um motor, uma etapa, um prazo, uma norma ou uma pergunta em aberto em [fundacao-m1-m3.md](../fundacao-m1-m3.md) ou em [macrofluxo.md](../macrofluxo.md). Depois rode `build.js`, rode `confere.js` e publique a página de novo no mesmo endereço.
+
+Para mudar a visão em motion, mude a lista `MOTION` em `grafo-data.js`. Cada quadro diz o destaque, o caminho, o assunto do enquadramento, o ângulo da câmera, a folga e a legenda. A posição da câmera não é escrita à mão: a página calcula, para a tela de quem vê, a câmera mais próxima em que o assunto cabe entre o título e a legenda. Por isso o mesmo quadro serve ao computador e ao celular.
+
+A legenda só pode repetir o que o modelo diz. Se uma legenda ou a descrição do item em foco mudar, `confere.js` falha até alguém reler a legenda contra o modelo e rodar `node confere.js --legendas-lidas`.
 
 ## O que a conferência cobre
 
@@ -42,9 +60,10 @@ Atualize `grafo-data.js` quando mudar um motor, uma etapa, um prazo, uma norma o
 - a regra de que o M3 só lê o histórico do M2, contra a seção 7;
 - as nove perguntas em aberto da seção 8;
 - as 24 setas e as quatro rotinas do macrofluxo;
-- a integridade do modelo e a ausência de formatos de dado pessoal nos textos.
+- a integridade do modelo e a ausência de formatos de dado pessoal nos textos;
+- o roteiro do motion: cada caminho é uma ligação do modelo e toca o item em foco, os quadros seguem os 24 passos do ciclo na mesma ordem, cada volta vem logo depois do item de origem, o assunto do enquadramento inclui o foco e as pontas do caminho, o giro da câmera não passa de 0,35 radiano de um quadro para o outro, a legenda tem até 200 caracteres e só cita motor ou etapa que está no quadro ou ligado ao foco, e `roteiro-motion.md` está em dia com o modelo.
 
-A conferência não cobre as ligações que vêm do documento central do projeto e da Resolução SMS nº 07/2026. Essas foram lidas por pessoa e por IA. A ficha de cada item diz a fonte das suas ligações. A Resolução foi lida na transcrição por OCR. Em divergência, o PDF prevalece.
+A conferência não cobre o sentido das legendas do motion: elas foram lidas contra o modelo, uma a uma, e a marca dessa leitura fica em `legendas-lidas.json`. A conferência também não cobre as ligações que vêm do documento central do projeto e da Resolução SMS nº 07/2026. Essas foram lidas por pessoa e por IA. A ficha de cada item diz a fonte das suas ligações. A Resolução foi lida na transcrição por OCR. Em divergência, o PDF prevalece.
 
 ## O que o grafo não mostra
 
@@ -73,3 +92,12 @@ A conferência não cobre as ligações que vêm do documento central do projeto
 | 30/11/2026 | 2 | A visão geral subiu para mostrar o nome da camada "Normas" | O nome ficava escondido atrás da barra de vistas |
 | 30/11/2026 | 2 | A ligação do M5 com o Prefeito passou a dizer "marca a aprovação de". Antes dizia "pede a aprovação de" | A seção 13.2 do documento central diz que o M5 marca a aprovação. Ele não pede |
 | 30/11/2026 | 2 | `confere.js` passou a conferir a cadeia das etapas, da E01 à E11, sem salto | A ordem das etapas não tinha conferência por código |
+| 30/11/2026 | 3 | Entrou a visão em motion: 33 quadros, com câmera dirigida, ponto de luz que percorre a ligação e legenda. O roteiro fica em `roteiro-motion.md` | Pedido do coordenador |
+| 30/11/2026 | 3 | "Percorrer o ciclo" ganhou tocador: pausa, anterior, próximo, velocidade e barra de progresso. O tempo de cada passo segue o tamanho do texto, de 4,5 a 11 s | Cada passo durava 3,2 s, pouco para ler a ficha, e não havia como pausar nem voltar |
+| 30/11/2026 | 3 | O relógio do tocador anda com os quadros desenhados e para com a aba oculta | O ciclo seguia andando com a aba oculta |
+| 30/11/2026 | 3 | O fim do ciclo é avisado, e o botão passa a dizer "Recomeçar" | O ciclo acabava sem aviso |
+| 30/11/2026 | 3 | No celular, o painel fecha ao abrir o tocador, e a ficha fica acima dele | A ficha ficava coberta pelo painel |
+| 30/11/2026 | 3 | Economia de energia: sem ação por 20 s, a cena desenha a cerca de 30 quadros por segundo. Sem ação por 3 minutos, ela para de desenhar até alguém mexer | A cena desenhava sem parar, mesmo sem ninguém mexer |
+| 30/11/2026 | 3 | A qualidade da imagem volta a subir quando sobra folga. A página deixou de pedir a placa de vídeo de alto desempenho | A qualidade só baixava, e o pedido de alto desempenho gasta mais bateria |
+| 30/11/2026 | 3 | Em "o que o grafo não mostra", a pergunta sobre qual pasta ACOR do laptop é a oficial deu lugar à pergunta sobre como unir essa pasta a este repositório | O coordenador definiu que a oficial é a que fica dentro de Nucleo-Gestor |
+| 30/11/2026 | 3 | `confere.js` passou a conferir o roteiro do motion, e as regras de tempo, de movimento e de energia foram para `grafo-data.js` | O roteiro tem de seguir o modelo, e as regras ficam num só lugar |

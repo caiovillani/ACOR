@@ -31,6 +31,8 @@ decisor: Coordenador da CMSMRI
 
 ## Em aberto
 
-- Um levantamento de 19/08/2026 mostra a pasta ACOR em dois lugares do laptop do coordenador: dentro de Nucleo-Gestor e ao lado dele, em claude-agents. Falta definir qual delas é o clone oficial deste repositório. O laptop não foi lido para este ADR.
+- Um levantamento de 19/08/2026 mostra a pasta ACOR em dois lugares do laptop do coordenador: dentro de Nucleo-Gestor e ao lado dele, em claude-agents. Em 30/11/2026 o coordenador definiu que a oficial é a que fica dentro de Nucleo-Gestor. O laptop não foi lido para este ADR.
+- A pasta oficial e este repositório têm históricos diferentes. O nucleo-gestor registra a pasta ACOR no commit `22b25b67`, em 13/08/2026, com a nota de que ela não tinha remoto e de que os commits estavam só no laptop. Esse commit não existe neste repositório (conferido em 30/11/2026). Falta unir os dois históricos antes de usar o centro no laptop. O histórico do laptop inclui peças de um processo de compras, então é preciso conferir se há dado pessoal antes de subir qualquer parte dele.
+- Falta decidir o destino da outra pasta ACOR, a que fica ao lado de Nucleo-Gestor. Nada nela deve ser movido nem apagado sem essa decisão.
 - No laptop, a pasta ACOR guarda conteúdo que não está neste repositório (norma de referência e moldes dos anexos), segundo o mesmo levantamento. Falta decidir o que desse conteúdo sobe para o git.
 - Falta definir o caminho da pasta restrita.

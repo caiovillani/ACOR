@@ -45,11 +45,12 @@ const ativo=()=>{const a=document.activeElement;return a?(a.id||a.tagName+':'+(a
 
   // 3. passeio com movimento reduzido
   await p.keyboard.press('Escape');
-  await p.click('#passeio');await p.waitForTimeout(3200*7+600);
-  const passo=await p.evaluate(()=>({passo:document.querySelector('#ficha .passo')&&document.querySelector('#ficha .passo').textContent,h2:document.querySelector('#ficha h2').textContent,botao:document.getElementById('passeio').textContent}));
+  await p.click('#passeio');await p.waitForTimeout(400);
+  await p.evaluate(()=>{for(let k=0;k<7;k++)window.__grafo.toc.tique(11.5)});await p.waitForTimeout(600);
+  const passo=await p.evaluate(()=>({passo:document.querySelector('#ficha .passo')&&document.querySelector('#ficha .passo').textContent,h2:document.querySelector('#ficha h2').textContent,toc:JSON.stringify(window.__grafo.toc.estado()),voo:window.__grafo.cena().info().voo}));
   console.log('3 PASSEIO',JSON.stringify(passo));
   await p.screenshot({path:path.join(__dirname,'passeio.png')});
-  await p.click('#passeio');
+  await p.click('#toc-sai');
   await p.click('#vistas [data-v="geral"]');await p.waitForTimeout(800);
   const antes=await p.evaluate(()=>JSON.stringify(window.__grafo.cena().info().cam));
   await p.mouse.move(700,400);await p.mouse.down();await p.mouse.move(820,430,{steps:6});await p.mouse.up();
@@ -71,8 +72,9 @@ const ativo=()=>{const a=document.activeElement;return a?(a.id||a.tagName+':'+(a
   // 4b. perda sem volta
   const semVolta=await p.evaluate(async()=>{
     const c=document.getElementById('gl'),gl=c.getContext('webgl2'),ext=gl.getExtension('WEBGL_lose_context');
+    window.__grafo.toc.abrir('motion');const antes=!!window.__grafo.toc.estado();
     ext.loseContext();await new Promise(r=>setTimeout(r,7000));
-    return {aviso:!document.getElementById('aviso').hidden,txt:document.getElementById('aviso-txt').textContent,cena:!!window.__grafo.cena(),indice:!document.getElementById('aba-ind').hidden,canvas:document.getElementById('gl').style.visibility};});
+    return {motionAntes:antes,motionDepois:window.__grafo.toc.estado(),tocEscondido:document.getElementById('toc').hidden,botaoMotionEscondido:document.getElementById('motion-abre').hidden,aviso:!document.getElementById('aviso').hidden,txt:document.getElementById('aviso-txt').textContent,cena:!!window.__grafo.cena(),indice:!document.getElementById('aba-ind').hidden,canvas:document.getElementById('gl').style.visibility};});
   console.log('4b PERDA SEM VOLTA',JSON.stringify(semVolta),logs.join('|')||'sem erro');
   await b.close();
 

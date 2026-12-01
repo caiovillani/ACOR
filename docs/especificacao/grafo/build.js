@@ -7,3 +7,7 @@ h=h.replace('/*DADOS*/',()=>dados).replace('/*APP*/',()=>app);
 fs.writeFileSync(d+'/grafo-sistema-novo.html',h);
 console.log('ok',h.length,'bytes');
 fs.writeFileSync(d+'/teste.html','<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>'+h+'</body></html>');
+/* roteiro da visão em motion, quadro a quadro */
+const roteiro=require('./roteiro.js').gerar(require('./grafo-data.js'));
+fs.writeFileSync(d+'/roteiro-motion.md',roteiro);
+console.log('roteiro-motion.md',roteiro.length,'caracteres');

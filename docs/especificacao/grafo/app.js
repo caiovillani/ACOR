@@ -131,7 +131,8 @@
     textoTrilha();
     if (cena) cena.trilha();
     if (foco && foco.no) fichaDe(foco.no);
-    else if (trilha && !foco) { pararPasseio(); marcarVista('tramite'); if (cena) cena.vista('tramite'); }
+    else if (trilha && !foco && !toc) { marcarVista('tramite'); if (cena) cena.vista('tramite'); }
+    if (toc) pintarTocador(false);
   }
   Object.keys(G.TRILHAS).forEach(function (t) {
     var b = el('button', '', 'Trilha ' + t);
@@ -164,7 +165,7 @@
         b.style.setProperty('--cor', 'var(' + G.GRUPOS[g].cor + ')');
         b.appendChild(el('span', 'cor'));
         b.appendChild(el('span', 'nome', n.rot));
-        b.addEventListener('click', function () { pararPasseio(); selecionar(n.id, null, true); fecharPainelSeEstreito(); });
+        b.addEventListener('click', function () { interromper(); selecionar(n.id, null, true); fecharPainelSeEstreito(); });
         li.appendChild(b); ul.appendChild(li); botoesNo[n.id] = b;
       });
       cx.appendChild(ul);
@@ -208,7 +209,7 @@
     var b = el('button', 'chip', n.rot);
     b.type = 'button';
     b.style.setProperty('--cor', 'var(' + G.GRUPOS[n.g].cor + ')');
-    b.addEventListener('click', function () { pararPasseio(); selecionar(n.id, null, true); });
+    b.addEventListener('click', function () { interromper(); selecionar(n.id, null, true); });
     return b;
   }
   function gruposDeLigacao(id, saida) {
@@ -293,7 +294,10 @@
     cx.appendChild(fs);
     $('#ficha').hidden = false;
   }
-  $('#fecha').addEventListener('click', function () { pararPasseio(); limpar(); });
+  $('#fecha').addEventListener('click', function () {
+    if (toc && toc.prog === 'motion') { fecharFichaNoMotion(true); return; }
+    pararPasseio(); limpar();
+  });
 
   /* ---------- Seleção ---------- */
   function marcarBotoes() {
@@ -330,29 +334,188 @@
   }
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape') return;
-    if (foco || passeio) { pararPasseio(); limpar(); }
+    if (toc) { sairTocador(); limpar(); }
+    else if (foco) limpar();
     else if (estreito() && $('#painel').classList.contains('aberto')) fecharPainelSeEstreito();
   });
   function aplicarEstados() { if (cena) cena.estados(); }
 
-  /* ---------- Passeio pelo ciclo ---------- */
-  var passeio = null;
-  function pararPasseio() {
-    if (!passeio) return;
-    clearInterval(passeio.t); passeio = null;
-    var b = $('#passeio'); b.setAttribute('aria-pressed', 'false'); b.textContent = 'Percorrer o ciclo';
+  /* ---------- Tocador: "Percorrer o ciclo" e "Visão em motion" ----------
+     Um só tocador para os dois programas. O relógio anda com o tempo de cada quadro desenhado,
+     e por isso para sozinho quando a aba fica oculta. Sem a cena, um temporizador faz o mesmo papel. */
+  var toc = null;
+  var VELS = G.MOVIMENTO.velocidades;
+  var nAbertos = G.nos.filter(function (n) { return n.aberto; }).length;
+  function contarPalavras(t) { return t ? t.trim().split(/\s+/).length : 0; }
+  /* tempo de um quadro: o voo da câmera mais a leitura da legenda, a cerca de 200 palavras por minuto */
+  function duracao(txt) { var t = G.TEMPO; return Math.max(t.min, Math.min(t.max, t.base + t.porPalavra * contarPalavras(txt))); }
+  function programa(nome) {
+    if (nome === 'motion') {
+      return G.MOTION.map(function (q) {
+        var conj = null;
+        if (q.conj) { conj = {}; q.conj.forEach(function (id) { conj[id] = true; }); }
+        var txt = q.txt.replace('{abertos}', String(nAbertos));
+        return { id: q.id, cap: G.CAPITULOS[q.cap], capId: q.cap, titulo: q.titulo || porId[q.foco].rot, txt: txt, foco: q.foco || null, conj: conj, lig: q.lig || null, cam: q.cam, enq: q.enq || q.conj || null, dur: q.dur || duracao(txt) };
+      });
+    }
+    return G.ROTEIRO.map(function (id) {
+      return { id: id, cap: 'Ciclo do processo', capId: 'ciclo', titulo: porId[id].rot, txt: '', foco: id, ficha: true, dur: duracao(porId[id].desc) };
+    });
   }
-  function passoPasseio() {
-    if (!passeio) return;
-    if (passeio.i >= G.ROTEIRO.length) { pararPasseio(); return; }
-    selecionar(G.ROTEIRO[passeio.i], { i: passeio.i + 1, n: G.ROTEIRO.length });
-    passeio.i++;
+  var tocEl = $('#toc'), tocBarra = $('#toc-barra');
+  function abrirTocador(nome) {
+    if (nome === 'motion' && !cena) return;
+    var abridor = document.activeElement;
+    sairTocador(true);
+    limpar();
+    toc = { prog: nome, q: programa(nome), i: -1, t: 0, tocando: true, vel: 1, pausaAuto: null, fim: false, segs: [], seg: null, pAnt: -1, timer: null, abridor: abridor };
+    tocBarra.textContent = '';
+    toc.q.forEach(function (q, k) {
+      var sp = el('span'), i = el('i');
+      if (k > 0 && q.capId !== toc.q[k - 1].capId) sp.className = 'novo';
+      sp.title = q.titulo;
+      sp.appendChild(i);
+      sp.addEventListener('click', function () { irPara(k); });
+      tocBarra.appendChild(sp); toc.segs.push(sp);
+    });
+    app.classList.add('tocando'); app.classList.toggle('em-motion', nome === 'motion');
+    tocEl.setAttribute('aria-label', nome === 'motion' ? 'Visão em motion' : 'Percorrer o ciclo');
+    $('#toc-leg').setAttribute('aria-live', nome === 'motion' ? 'polite' : 'off');
+    $('#toc-ficha').hidden = nome !== 'motion';
+    $('#toc-vel').textContent = '1×'; $('#toc-vel').setAttribute('aria-label', 'Velocidade: 1 vez. Mudar');
+    $('#vistas').hidden = true; tocEl.hidden = false;
+    $('#dica').classList.add('some');
+    fecharPainelSeEstreito();
+    if (!cena) toc.timer = setInterval(function () { if (!document.hidden) tique(0.25); }, 250);
+    irPara(0);
+    $('#toc-play').focus({ preventScroll: true });
   }
-  $('#passeio').addEventListener('click', function () {
-    if (passeio) { pararPasseio(); return; }
-    passeio = { i: 0, t: setInterval(passoPasseio, 3200) };
-    this.setAttribute('aria-pressed', 'true'); this.textContent = 'Parar o ciclo';
-    passoPasseio();
+  function sairTocador(calado) {
+    if (!toc) return;
+    var era = toc; toc = null;
+    clearInterval(era.timer);
+    var dentro = tocEl.contains(document.activeElement);
+    app.classList.remove('tocando', 'em-motion');
+    tocEl.hidden = true; $('#vistas').hidden = false;
+    if (cena) cena.filmeFim();
+    if (era.prog === 'motion') { foco = null; $('#ficha').hidden = true; marcarBotoes(); }
+    aplicarEstados();
+    if (dentro && !calado) {
+      var v = era.prog === 'motion' ? $('#motion-abre') : $('#passeio');
+      if (v.offsetParent === null) v = cena ? canvas : $('#t-ind');
+      v.focus({ preventScroll: true });
+    }
+  }
+  var pararPasseio = sairTocador;
+  /* quem escolhe outro item: no motion, pausa e mantém o tocador; no ciclo, sai */
+  function interromper() {
+    if (toc && toc.prog === 'motion') pausar('ficha'); else sairTocador(true);
+  }
+  function aplicarQuadro(corte, curto) {
+    var q = toc.q[toc.i];
+    if (q.ficha) { selecionar(q.foco, { i: toc.i + 1, n: toc.q.length }); return; }
+    $('#ficha').hidden = true;
+    foco = q.foco ? { no: q.foco } : (q.conj ? { conj: q.conj } : null);
+    marcarBotoes(); marcarVista(null); aplicarEstados();
+    if (cena) cena.filme(q, { corte: !!corte || reduz, curto: !!curto });
+  }
+  function irPara(i, corte) {
+    if (!toc) return;
+    toc.i = Math.max(0, Math.min(toc.q.length - 1, i));
+    toc.t = 0; toc.fim = false; toc.pAnt = -1;
+    pintarTocador(true); /* antes do quadro: a altura da legenda entra no enquadramento */
+    aplicarQuadro(corte, false);
+  }
+  function pintarTocador(novo) {
+    if (!toc) return;
+    var q = toc.q[toc.i], n = q.foco ? porId[q.foco] : null, L = $('#toc-leg');
+    $('#toc-cap').textContent = q.cap + ' · ' + (estreito() ? '' : (toc.prog === 'motion' ? 'quadro ' : 'passo ')) + (toc.i + 1) + ' de ' + toc.q.length;
+    $('#toc-tit').textContent = q.titulo;
+    $('#toc-txt').textContent = q.txt;
+    $('#toc-prazo').textContent = (toc.prog === 'motion' && n && n.prazos && trilha) ? 'Prazo na trilha ' + trilha + ': ' + n.prazos[trilha] + '.' : '';
+    if (novo) {
+      if (!reduz) { L.classList.remove('entra'); void L.offsetWidth; L.classList.add('entra'); }
+      toc.segs.forEach(function (sp, k) {
+        sp.classList.toggle('feito', k < toc.i); sp.classList.toggle('atual', k === toc.i);
+        if (k !== toc.i) sp.firstChild.style.transform = '';
+      });
+      toc.seg = toc.segs[toc.i].firstChild;
+      toc.seg.style.transform = 'scaleX(0)';
+    }
+    $('#toc-ant').disabled = toc.i === 0;
+    $('#toc-prox').disabled = toc.i === toc.q.length - 1;
+    $('#toc-ficha').disabled = !q.foco;
+    var b = $('#toc-play'), e = toc.fim ? 'fim' : (toc.tocando ? 'tocando' : 'pausado');
+    b.setAttribute('data-e', e);
+    b.setAttribute('aria-label', e === 'fim' ? 'Recomeçar' : (e === 'tocando' ? 'Pausar' : 'Continuar'));
+    b.title = b.getAttribute('aria-label');
+    app.style.setProperty('--pe', (tocEl.offsetHeight + (estreito() ? 16 : 22)) + 'px');
+    if (cena) cena.medir();
+  }
+  function tique(dt) {
+    if (!toc || !toc.tocando) return;
+    var q = toc.q[toc.i];
+    toc.t += dt * toc.vel;
+    var p = Math.min(1, toc.t / q.dur);
+    if (toc.seg && Math.abs(p - toc.pAnt) > 0.004) { toc.pAnt = p; toc.seg.style.transform = 'scaleX(' + p.toFixed(3) + ')'; }
+    if (toc.t < q.dur) return;
+    if (toc.i < toc.q.length - 1) { irPara(toc.i + 1); return; }
+    toc.tocando = false; toc.fim = true;
+    pintarTocador(false);
+    $('#voz').textContent = toc.prog === 'motion' ? 'Fim da visão em motion.' : 'Fim do ciclo.';
+  }
+  function pausar(motivo) {
+    if (!toc || !toc.tocando) return;
+    toc.tocando = false; toc.pausaAuto = motivo || null;
+    pintarTocador(false);
+  }
+  function tocar() {
+    if (!toc || toc.tocando) return;
+    toc.pausaAuto = null;
+    if (toc.fim) { toc.tocando = true; irPara(0); return; }
+    toc.tocando = true;
+    if (toc.prog === 'motion') aplicarQuadro(false, true);
+    else if (cena) cena.voarPara(toc.q[toc.i].foco);
+    pintarTocador(false);
+  }
+  /* no motion, fechar a ficha devolve o destaque ao quadro e mantém a pausa */
+  function fecharFichaNoMotion(devolverFoco) {
+    var q = toc.q[toc.i];
+    $('#ficha').hidden = true;
+    foco = q.foco ? { no: q.foco } : (q.conj ? { conj: q.conj } : null);
+    marcarBotoes(); aplicarEstados();
+    if (devolverFoco) $('#toc-ficha').disabled ? $('#toc-play').focus({ preventScroll: true }) : $('#toc-ficha').focus({ preventScroll: true });
+    voltaFoco = null;
+  }
+  $('#passeio').addEventListener('click', function () { abrirTocador('ciclo'); });
+  $('#motion-abre').addEventListener('click', function () { abrirTocador('motion'); });
+  $('#toc-play').addEventListener('click', function () { if (toc && toc.tocando) pausar(); else tocar(); });
+  $('#toc-ant').addEventListener('click', function () { if (toc) irPara(toc.i - 1); });
+  $('#toc-prox').addEventListener('click', function () { if (toc) irPara(toc.i + 1); });
+  $('#toc-vel').addEventListener('click', function () {
+    if (!toc) return;
+    toc.vel = VELS[(VELS.indexOf(toc.vel) + 1) % VELS.length];
+    var t = String(toc.vel).replace('.', ',');
+    this.textContent = t + '×'; this.setAttribute('aria-label', 'Velocidade: ' + t + (toc.vel === 1 ? ' vez' : ' vezes') + '. Mudar');
+  });
+  $('#toc-ficha').addEventListener('click', function () {
+    if (!toc || !toc.q[toc.i].foco) return;
+    pausar('ficha');
+    selecionar(toc.q[toc.i].foco, null, true);
+  });
+  $('#toc-sai').addEventListener('click', function () { var m = toc && toc.prog === 'motion'; sairTocador(); if (!m) limpar(); });
+  document.addEventListener('keydown', function (ev) {
+    if (!toc || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    var a = ev.target, tag = a && a.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (ev.key === ' ' && tag !== 'BUTTON') { ev.preventDefault(); if (toc.tocando) pausar(); else tocar(); }
+    else if (a !== canvas && ev.key === 'ArrowRight') { ev.preventDefault(); irPara(toc.i + 1); }
+    else if (a !== canvas && ev.key === 'ArrowLeft') { ev.preventDefault(); irPara(toc.i - 1); }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!toc) return;
+    if (document.hidden) pausar('aba');
+    else if (toc.pausaAuto === 'aba') tocar();
   });
 
   /* ---------- Vistas ---------- */
@@ -387,7 +550,9 @@
     $('#rotulos').hidden = true;
     canvas.style.visibility = 'hidden';
     $('#dica').classList.add('some');
-    Array.prototype.forEach.call(document.querySelectorAll('#vistas [data-v], #vistas .sep'), function (e) { e.hidden = true; });
+    Array.prototype.forEach.call(document.querySelectorAll('#vistas [data-v], #vistas .sep, #motion-abre'), function (e) { e.hidden = true; });
+    if (toc && toc.prog === 'motion') sairTocador(true);
+    else if (toc && !toc.timer) toc.timer = setInterval(function () { if (!document.hidden) tique(0.25); }, 250);
     aba('ind');
     $('#painel').classList.add('aberto');
     $('#abre').setAttribute('aria-expanded', 'true'); $('#abre').textContent = 'Fechar';
@@ -400,7 +565,7 @@
   function montarCena() {
     if (!window.THREE) throw new Error('three.js não carregou');
     var T = THREE;
-    var renderer = new T.WebGLRenderer({ canvas: canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+    var renderer = new T.WebGLRenderer({ canvas: canvas, antialias: false, alpha: false, powerPreference: 'default' });
     var gl2 = renderer.capabilities.isWebGL2;
     /* Falhas depois de a cena abrir: erro de shader e perda do contexto gráfico */
     var morta = false, perdida = false, tPerda = null;
@@ -426,7 +591,7 @@
       if (morta) return;
       perdida = false; clearTimeout(tPerda);
       $('#aviso').hidden = true;
-      redimensionar(); estados();
+      redimensionar(); estados(); sinal();
     });
     renderer.outputColorSpace = T.LinearSRGBColorSpace;
     renderer.autoClear = true;
@@ -691,6 +856,7 @@
     var arestaGeo = new T.BufferGeometry();
     var attrEstado, vertsPorAresta = (SEG + 1) * LADOS;
     var setaGeo = new T.BufferGeometry(), attrEstSeta, VS_SETA = 6;
+    var curvas = [], idxLig = {};
     (function ligacoes() {
       var nA = G.arestas.length, nV = nA * vertsPorAresta;
       var sPos = new Float32Array(nA * VS_SETA * 3), sCen = new Float32Array(nA * VS_SETA * 3), sCor = new Float32Array(nA * VS_SETA * 3);
@@ -718,6 +884,7 @@
         }
         curva.arcLengthDivisions = 48;
         var comp = curva.getLength();
+        curvas[ei] = curva; if (idxLig[e.a + '>' + e.b] == null) idxLig[e.a + '>' + e.b] = ei;
         var c = cor(G.REL[e.rel].cor);
         var raio = e.rel === 'fluxo' ? 0.05 : (e.rel === 'volta' ? 0.042 : 0.02);
         var sem = (ei * 0.754877) % 1;
@@ -855,13 +1022,65 @@
     malhaSetas.frustumCulled = false; malhaSetas.renderOrder = 5;
     scene.add(malhaSetas);
 
+    /* Cometa: um rastro de pontos que percorre a ligação do quadro, da origem ao destino */
+    var NC = 22, cPos = new Float32Array(NC * 3), cK = new Float32Array(NC);
+    for (var ck = 0; ck < NC; ck++) { cK[ck] = ck / (NC - 1); cPos[ck * 3 + 1] = 1e5; }
+    var cGeo = new T.BufferGeometry();
+    var cAttr = new T.BufferAttribute(cPos, 3); cAttr.setUsage(T.DynamicDrawUsage);
+    cGeo.setAttribute('position', cAttr);
+    cGeo.setAttribute('aK', new T.BufferAttribute(cK, 1));
+    var cMat = new T.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      uniforms: { uCor: { value: new T.Color(1, 1, 1) }, uAlfa: { value: 0 }, uEscala: uEscalaPt },
+      vertexShader: [
+        'attribute float aK; uniform float uEscala; varying float vK;',
+        'void main(){ vK = aK; vec4 mv = modelViewMatrix * vec4(position, 1.0);',
+        '  gl_PointSize = clamp(mix(0.62, 0.14, aK) * uEscala / max(-mv.z, 0.1), 2.0, 48.0);',
+        '  gl_Position = projectionMatrix * mv; }'
+      ].join('\n'),
+      fragmentShader: [
+        'uniform vec3 uCor; uniform float uAlfa; varying float vK;',
+        'void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d);',
+        '  vec3 c = mix(vec3(1.0), uCor, 0.5 + 0.5 * vK);',
+        '  gl_FragColor = vec4(c * a * a * (1.0 - vK * 0.88) * uAlfa * 1.7, 1.0); }'
+      ].join('\n')
+    });
+    var cometa = new T.Points(cGeo, cMat);
+    cometa.frustumCulled = false; cometa.renderOrder = 7; cometa.visible = false;
+    scene.add(cometa);
+    var com = null, vCom = new T.Vector3();
+    function cometaOff() { com = null; cometa.visible = false; }
+    function cometaOn(lig, dur) {
+      var ei = idxLig[lig[0] + '>' + lig[1]];
+      if (ei == null || reduz) { cometaOff(); return; }
+      com = { c: curvas[ei], t: -0.25, dur: Math.max(1.4, dur) };
+      cMat.uniforms.uCor.value.copy(cor(G.REL[G.arestas[ei].rel].cor));
+      cMat.uniforms.uAlfa.value = 0;
+      cometa.visible = true;
+    }
+    function moverCometa(dt) {
+      com.t += dt;
+      var p = Math.max(0, Math.min(1, com.t / com.dur)); p = p * p * (3 - 2 * p);
+      for (var i = 0; i < NC; i++) {
+        var u = p - i * 0.012;
+        if (u < 0 || com.t < 0) { cPos[i * 3] = 0; cPos[i * 3 + 1] = 1e5; cPos[i * 3 + 2] = 0; continue; }
+        com.c.getPointAt(u, vCom);
+        cPos[i * 3] = vCom.x; cPos[i * 3 + 1] = vCom.y; cPos[i * 3 + 2] = vCom.z;
+      }
+      cAttr.needsUpdate = true;
+      var sobra = com.t - com.dur;
+      cMat.uniforms.uAlfa.value = com.t < 0 ? 0 : (sobra > 0 ? Math.max(0, 1 - sobra / 0.6) : Math.min(1, 0.2 + com.t / 0.3));
+      if (sobra > 0.6) cometaOff();
+    }
+
     /* Estados visuais de nós e ligações */
     function estados() {
       var grupoNos = null;
       if (foco && foco.grupo) {
         grupoNos = {};
         G.nos.forEach(function (n) { if (noDoGrupo(n, foco.grupo)) grupoNos[n.id] = true; });
-      }
+      } else if (foco && foco.conj) grupoNos = foco.conj;
+      ultimoSinal = performance.now();
       listaNos.forEach(function (o) {
         var id = o.n.id, q = 0, a = 0;
         if (foco && foco.no) {
@@ -919,7 +1138,8 @@
     function medirRotulos() { rotulos.forEach(function (r) { r.w = r.el.offsetWidth || r.w; r.h = r.el.offsetHeight || r.h; }); }
     /* texto do rótulo de um item: nome curto ou inteiro e, com trilha escolhida, o prazo da etapa */
     function textoRot(r) {
-      r.b.textContent = r.forte ? r.n.rot : r.n.curto;
+      /* no motion a legenda já diz o nome inteiro; o rótulo fica curto para não cobrir os vizinhos */
+      r.b.textContent = (r.forte && !(toc && toc.prog === 'motion')) ? r.n.rot : r.n.curto;
       var pz = (trilha && r.n.prazos) ? r.n.prazos[trilha] : '';
       if (pz) { if (!r.s) { r.s = el('small'); r.el.appendChild(r.s); } r.s.textContent = pz; }
       else if (r.s) { r.el.removeChild(r.s); r.s = null; }
@@ -941,7 +1161,7 @@
     function medirInterface() {
       ocupadas = [];
       var base = app.getBoundingClientRect();
-      ['#topo', '#painel', '#ficha', '#vistas'].forEach(function (s) {
+      ['#topo', '#painel', '#ficha', '#vistas', '#toc'].forEach(function (s) {
         var e = $(s); if (!e || e.hidden) return;
         var b = e.getBoundingClientRect(); if (!b.width) return;
         ocupadas.push([b.left - base.left, b.top - base.top, b.right - base.left, b.bottom - base.top]);
@@ -964,6 +1184,7 @@
           else if (r.id === sobre) { quer = true; pr = 1; }
         } else {
           if (r.id === sobre) { quer = true; forte = true; pr = 0; }
+          else if (foco && foco.conj) { quer = !!foco.conj[r.id]; pr = 2; }
           else if (foco && foco.grupo) { quer = noDoGrupo(r.n, foco.grupo); pr = 2; }
           else if (trilha && r.n.prazos) { quer = true; pr = 2; }
           else if (r.nivel === 0) { quer = true; pr = 4; }
@@ -1001,7 +1222,8 @@
     /* Câmera em órbita, com amortecimento */
     var cam = { alvo: new T.Vector3(-1.5, -2.6, -0.5), r: 105, teta: -0.95, fi: 0.95 };
     var meta = { alvo: new T.Vector3(-1.5, -2.6, -0.5), r: 58, teta: -0.36, fi: 1.2 };
-    var auto = !reduz, autoBase = meta.teta, autoT = 0, ultimaAcao = 0;
+    var auto = !reduz, autoBase = meta.teta, autoT = 0, ultimaAcao = 0, ultimoSinal = 0;
+    var voo = null, deriva = null;
     function ajusteTela(r) {
       var asp = tela.w / Math.max(tela.h, 1);
       return asp < 1.35 ? r * Math.min(2.1, 1 + (1.35 - asp) * 0.95) : r;
@@ -1012,7 +1234,7 @@
       meta.r = ajusteTela(v.r);
       meta.teta = v.teta; meta.fi = v.fi;
       if (nome === 'geral' && tela.w / tela.h < 0.9) { meta.teta = -1.0; meta.fi = 1.12; meta.r = 70; meta.alvo.set(0.5, -1.5, -0.5); }
-      auto = false; ultimaAcao = performance.now();
+      auto = false; ultimaAcao = performance.now(); voo = null; deriva = null;
       if (nome === 'geral' && !reduz) { auto = true; autoBase = meta.teta; autoT = 0; }
     }
     function voarPara(id) {
@@ -1022,9 +1244,82 @@
       meta.alvo.copy(p);
       if (estreito()) meta.alvo.y -= r * 0.17;
       meta.r = r;
-      auto = false; ultimaAcao = performance.now();
+      auto = false; ultimaAcao = performance.now(); voo = null; deriva = null;
     }
-    function tocou() { auto = false; ultimaAcao = performance.now(); $('#dica').classList.add('some'); }
+    /* Câmera de um quadro do motion. O quadro diz o assunto (os itens que têm de aparecer), o ângulo
+       (t, f), a folga (zoom) e a distância mínima (dmin). Daqui sai a posição: a câmera mais próxima,
+       naquele ângulo, em que o assunto inteiro cabe na área livre da tela, entre o título e a legenda.
+       A conta é exata e não depende de tentativa: cada borda da área livre vira um plano, e a câmera
+       recua até o assunto ficar atrás dos quatro. Serve a qualquer formato de tela. */
+    var idsTodos = G.nos.map(function (n) { return n.id; });
+    var vD = new T.Vector3(), vR = new T.Vector3(), vU = new T.Vector3(), vF = new T.Vector3();
+    function areaLivre() {
+      var est = estreito(), base = app.getBoundingClientRect();
+      var cima = est ? $('#topo').getBoundingClientRect().bottom - base.top + 40 : 112;
+      var baixo = (tocEl.hidden ? tela.h : tocEl.getBoundingClientRect().top - base.top) - 26;
+      var lado = est ? 44 : 96;
+      return [lado, cima, tela.w - lado, Math.max(cima + 140, baixo)];
+    }
+    function enquadrar(ids, t, f, zoom, dmin) {
+      var al = areaLivre(), W = tela.w, H = Math.max(tela.h, 1);
+      var tv = Math.tan(camera.fov * Math.PI / 360), th = tv * W / H;
+      var cx = (al[0] + al[2]) / W - 1, cy = 1 - (al[1] + al[3]) / H;
+      var hx = (al[2] - al[0]) / W * zoom, hy = (al[3] - al[1]) / H * zoom;
+      var X0 = (cx - hx) * th, X1 = (cx + hx) * th, Y0 = (cy - hy) * tv, Y1 = (cy + hy) * tv;
+      var sf = Math.sin(f);
+      vF.set(-sf * Math.sin(t), -Math.cos(f), -sf * Math.cos(t));          /* para onde a câmera olha */
+      vR.set(0, 1, 0); vR.crossVectors(vF, vR).normalize();                /* direita da tela */
+      vU.crossVectors(vR, vF);                                             /* cima da tela */
+      var Ax = -1e9, Bx = 1e9, Ay = -1e9, By = 1e9, zmin = 1e9, zs = 0, y0 = 1e9, y1 = -1e9;
+      for (var i = 0; i < ids.length; i++) {
+        var p = P[ids[i]], x = p.dot(vR), y = p.dot(vU), z = p.dot(vF);
+        Ax = Math.max(Ax, x - X1 * z); Bx = Math.min(Bx, x - X0 * z);
+        Ay = Math.max(Ay, y - Y1 * z); By = Math.min(By, y - Y0 * z);
+        zmin = Math.min(zmin, z); zs += z; y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
+      }
+      var Cz = Math.min((Bx - Ax) / (X1 - X0), (By - Ay) / (Y1 - Y0), zmin - dmin);
+      var Cx = (Ax + X1 * Cz + Bx + X0 * Cz) / 2, Cy = (Ay + Y1 * Cz + By + Y0 * Cz) / 2;
+      var r = Math.max(dmin, zs / ids.length - Cz);
+      var pos = new T.Vector3().addScaledVector(vR, Cx).addScaledVector(vU, Cy).addScaledVector(vF, Cz);
+      /* assunto numa só camada: a câmera fica abaixo da camada de cima, para não olhar através dela */
+      var teto = false;
+      if (y1 - y0 < 3) G.CAMADAS.forEach(function (c) { var yc = c.y * YS; if (yc > y1 + 0.5 && yc < y1 + 9 && pos.y > yc - 1.7) teto = true; });
+      return { a: pos.clone().addScaledVector(vF, r), r: r, t: t, f: f, teto: teto };
+    }
+    function camDoQuadro(q) {
+      var c = q.cam, ids = q.enq || idsTodos, f = c.f, d = null;
+      for (var k = 0; k < 10; k++) {
+        d = enquadrar(ids, c.t, f, c.zoom || 0.6, c.dmin || 12);
+        if (!d.teto || c.livre || f >= 1.46) break;
+        f = Math.min(1.46, f + 0.04);
+      }
+      return d;
+    }
+    function filme(q, o) {
+      var d = camDoQuadro(q);
+      auto = false; ultimaAcao = performance.now();
+      meta.alvo.copy(d.a); meta.r = d.r; meta.teta = d.t; meta.fi = d.f;
+      deriva = { t: 0, base: d.t };
+      if (o.corte) {
+        voo = null; cometaOff();
+        cam.alvo.copy(d.a); cam.r = d.r; cam.teta = d.t; cam.fi = d.f;
+        return;
+      }
+      cam.teta -= Math.round((cam.teta - d.t) / (2 * Math.PI)) * 2 * Math.PI; /* giro pelo caminho mais curto */
+      var dist = cam.alvo.distanceTo(d.a), giro = Math.abs(cam.teta - d.t) + Math.abs(cam.fi - d.f);
+      var V = G.MOVIMENTO.voo;
+      var dur = o.curto ? V.curto : Math.max(V.min, Math.min(V.max, V.base + dist * V.porDistancia + giro * V.porGiro + Math.abs(cam.r - d.r) * V.porZoom));
+      var perto = Math.max(cam.r, d.r) < 30;
+      voo = { a0: cam.alvo.clone(), r0: cam.r, t0: cam.teta, f0: cam.fi, a1: d.a, r1: d.r, t1: d.t, f1: d.f, t: 0, dur: dur, arco: o.curto ? 0 : Math.min(V.arcoMax, dist * (perto ? 0.2 : 0.06)) };
+      if (q.lig && !o.curto) cometaOn(q.lig, dur); else cometaOff();
+    }
+    function filmeFim() { voo = null; deriva = null; cometaOff(); meta.alvo.copy(cam.alvo); meta.r = cam.r; meta.teta = cam.teta; meta.fi = cam.fi; ultimaAcao = performance.now(); }
+    function tocou() {
+      auto = false; ultimaAcao = performance.now(); deriva = null;
+      if (voo) { voo = null; meta.alvo.copy(cam.alvo); meta.r = cam.r; meta.teta = cam.teta; meta.fi = cam.fi; }
+      if (toc && toc.tocando) pausar('toque');
+      $('#dica').classList.add('some');
+    }
     var vDir = new T.Vector3(), vLado = new T.Vector3(), vCima = new T.Vector3();
     function mover(dx, dy) {
       var k = meta.r * 2 * Math.tan(camera.fov * Math.PI / 360) / Math.max(tela.h, 1);
@@ -1105,8 +1400,8 @@
       if (nPont === 0) canvas.classList.remove('arrasta');
       if (ev.type === 'pointerup' && p && inicio && !inicio.moveu && performance.now() - inicio.t < 600 && nPont === 0) {
         var id = apontar(p.x, p.y);
-        pararPasseio();
-        if (id) selecionar(id); else if (foco) limpar();
+        if (toc && toc.prog === 'motion') { if (id) selecionar(id); }
+        else { pararPasseio(); if (id) selecionar(id); else if (foco) limpar(); }
       }
     }
     canvas.addEventListener('pointerup', soltar);
@@ -1192,12 +1487,16 @@
       camera.aspect = w / h; camera.updateProjectionMatrix();
       uPix.value = Math.tan(camera.fov * Math.PI / 360) / (h / 2);
       uEscalaPt.value = H / (2 * Math.tan(camera.fov * Math.PI / 360));
-      medirInterface();
+      medirInterface(); sujo = true;
     }
     function razaoIdeal() { return Math.min(window.devicePixelRatio || 1, 1.5); }
     razao = razaoIdeal();
     redimensionar();
-    if (window.ResizeObserver) new ResizeObserver(function () { redimensionar(); }).observe(app);
+    if (window.ResizeObserver) new ResizeObserver(function () {
+      redimensionar();
+      /* a tela mudou de formato no meio do motion: o quadro atual é enquadrado de novo */
+      if (toc && toc.prog === 'motion' && toc.tocando) filme(toc.q[toc.i], { corte: reduz, curto: true });
+    }).observe(app);
     else window.addEventListener('resize', redimensionar);
 
     /* Vista inicial */
@@ -1205,28 +1504,73 @@
     if (reduz) { cam.alvo.copy(meta.alvo); cam.r = meta.r; cam.teta = meta.teta; cam.fi = meta.fi; }
     estados();
 
+    /* Economia de energia.
+       Ativo: alguém mexeu há pouco, o tocador está andando ou a câmera voa. Desenha a cada quadro da tela,
+       até cerca de 90 por segundo. Ocioso: depois de LIM.ocio sem ação, desenha a cerca de 30 por segundo.
+       Repouso: depois de LIM.repouso sem ação, para de desenhar até alguém mexer. Aba oculta: o navegador
+       já não chama este laço. */
+    var LIM = { ocio: G.MOVIMENTO.energia.ocioMs, repouso: G.MOVIMENTO.energia.repousoMs }, folgaOcio = 1000 / G.MOVIMENTO.energia.quadrosOcioso - 3;
     var ultimo = performance.now(), somaDt = 0, nDt = 0, quadros = 0;
+    var ultimoRender = 0, ativoAntes = false, repouso = false, sujo = true, teto = 9, tAlta = -1e9, nBom = 0, modo = 'ativo';
+    function sinal() { ultimoSinal = performance.now(); if (repouso) { repouso = false; $('#repouso').hidden = true; } }
+    ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'focusin'].forEach(function (t) {
+      window.addEventListener(t, sinal, { passive: true, capture: true });
+    });
     function quadro(agora) {
       if (morta) return;
       requestAnimationFrame(quadro);
       if (perdida) { ultimo = agora; return; }
-      var dt = Math.min(0.06, Math.max(0.001, (agora - ultimo) / 1000));
+      var parado = agora - Math.max(ultimaAcao, ultimoSinal);
+      var ativo = !!(toc && toc.tocando) || !!voo || !!com || nPont > 0 || parado < LIM.ocio;
+      if (!ativo && !sujo) {
+        if (parado > LIM.repouso) {
+          if (!repouso) { repouso = true; $('#repouso').hidden = false; }
+          modo = 'repouso'; ultimo = agora; ativoAntes = false; return;
+        }
+        if (agora - ultimoRender < folgaOcio) return;
+      } else if (agora - ultimoRender < 10.5) return;
+      modo = ativo ? 'ativo' : 'ocioso';
+      /* dt amortece a cena e tem teto baixo; dtR é o tempo de relógio, para o tocador e o voo não
+         ficarem lentos em aparelho que desenha devagar */
+      var dtR = Math.min(0.5, Math.max(0.001, (agora - ultimo) / 1000)), dt = Math.min(0.06, dtR);
       ultimo = agora; quadros++;
       if (!reduz) uTempo.value += dt;
 
-      /* qualidade adaptativa: se o quadro passa de 30 ms, baixa a resolução interna */
-      somaDt += dt; nDt++;
+      /* qualidade adaptativa, medida só entre dois quadros ativos seguidos: se o quadro passa de 30 ms,
+         baixa a resolução interna; se sobra folga por um tempo, tenta subir de volta, uma vez */
+      if (ativo && ativoAntes) { somaDt += (agora - ultimoRender) / 1000; nDt++; }
+      ativoAntes = ativo; ultimoRender = agora; sujo = false;
       if (nDt >= 50) {
         var med = somaDt / nDt; somaDt = 0; nDt = 0;
-        if (quadros > 60 && med > 0.03 && razao > 0.75) { razao = Math.max(0.75, razao - 0.25); redimensionar(); }
+        if (quadros > 60 && med > 0.03 && razao > 0.75) {
+          razao = Math.max(0.75, razao - 0.25); nBom = 0;
+          if (agora - tAlta < 8000) teto = razao;
+          redimensionar();
+        } else if (med < 0.02 && razao < Math.min(razaoIdeal(), teto)) {
+          if (++nBom >= 4) { nBom = 0; razao = Math.min(razaoIdeal(), teto, razao + 0.25); tAlta = agora; redimensionar(); }
+        } else nBom = 0;
       }
 
+      var velF = toc ? toc.vel : 1;
+      if (toc && cena) tique(dtR);
       if (auto) { autoT += dt; meta.teta = autoBase + Math.sin(autoT * 0.16) * 0.2; }
-      else if (!reduz && !foco && !passeio && agora - ultimaAcao > 30000 && nPont === 0) { auto = true; autoBase = meta.teta; autoT = 0; }
+      else if (!reduz && !foco && !toc && agora - ultimaAcao > 30000 && nPont === 0) { auto = true; autoBase = meta.teta; autoT = 0; }
 
-      var k = reduz ? 1 : 1 - Math.exp(-dt * 4.2);
-      cam.alvo.lerp(meta.alvo, k);
-      cam.r += (meta.r - cam.r) * k; cam.teta += (meta.teta - cam.teta) * k; cam.fi += (meta.fi - cam.fi) * k;
+      if (voo) {
+        /* voo dirigido: curva suave de aceleração e freio, com um leve recuo no meio do caminho */
+        voo.t += dtR * velF;
+        var uv = Math.min(1, voo.t / voo.dur), ev = uv * uv * uv * (uv * (6 * uv - 15) + 10);
+        cam.alvo.lerpVectors(voo.a0, voo.a1, ev);
+        cam.r = voo.r0 + (voo.r1 - voo.r0) * ev + voo.arco * Math.sin(Math.PI * ev);
+        cam.teta = voo.t0 + (voo.t1 - voo.t0) * ev; cam.fi = voo.f0 + (voo.f1 - voo.f0) * ev;
+        if (uv >= 1) voo = null;
+      } else {
+        if (deriva && toc && toc.tocando && !reduz) { deriva.t += dt; meta.teta = deriva.base + Math.sin(deriva.t * G.MOVIMENTO.deriva.ritmo) * G.MOVIMENTO.deriva.amplitude; }
+        var k = reduz ? 1 : 1 - Math.exp(-dt * 4.2);
+        cam.alvo.lerp(meta.alvo, k);
+        cam.r += (meta.r - cam.r) * k; cam.teta += (meta.teta - cam.teta) * k; cam.fi += (meta.fi - cam.fi) * k;
+      }
+      if (com) moverCometa(dtR * velF);
       var sf = Math.sin(cam.fi);
       camera.position.set(cam.alvo.x + cam.r * sf * Math.sin(cam.teta), cam.alvo.y + cam.r * Math.cos(cam.fi), cam.alvo.z + cam.r * sf * Math.cos(cam.teta));
       camera.lookAt(cam.alvo);
@@ -1274,8 +1618,12 @@
     requestAnimationFrame(quadro);
     setTimeout(function () { $('#dica').classList.add('some'); }, 14000);
 
-    return { estados: function () { estados(); medirInterface(); }, voarPara: voarPara, vista: vista, trilha: rotulosTrilha, info: function () { return { morta: morta, perdida: perdida, razao: razao, tipo: tipoRT === T.HalfFloatType ? 'half' : 'byte', render: renderer.info.render, cam: cam }; } };
+    return { estados: function () { estados(); medirInterface(); sujo = true; }, medir: function () { medirInterface(); sujo = true; }, voarPara: voarPara, vista: vista, filme: filme, filmeFim: filmeFim, limites: LIM,
+      projetar: function (id) { vProj.copy(P[id]).project(camera); return { x: (vProj.x * 0.5 + 0.5) * tela.w, y: (-vProj.y * 0.5 + 0.5) * tela.h, z: vProj.z }; },
+      trilha: rotulosTrilha, info: function () { return { morta: morta, perdida: perdida, razao: razao, modo: modo, voo: !!voo, cometa: !!com, tipo: tipoRT === T.HalfFloatType ? 'half' : 'byte', render: renderer.info.render, cam: cam }; } };
   }
 
-  window.__grafo = { selecionar: selecionar, limpar: limpar, cena: function () { return cena; } };
+  window.__grafo = { selecionar: selecionar, limpar: limpar, cena: function () { return cena; },
+    toc: { abrir: abrirTocador, sair: sairTocador, ir: irPara, tique: tique, tocar: tocar, pausar: pausar,
+      estado: function () { return toc ? { prog: toc.prog, i: toc.i, n: toc.q.length, t: toc.t, dur: toc.q[toc.i].dur, tocando: toc.tocando, fim: toc.fim, vel: toc.vel, pausaAuto: toc.pausaAuto, foco: toc.q[toc.i].foco, lig: toc.q[toc.i].lig, enq: toc.q[toc.i].enq, conj: toc.q[toc.i].conj ? Object.keys(toc.q[toc.i].conj) : null } : null; } } };
 })();
