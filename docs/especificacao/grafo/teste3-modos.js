@@ -60,10 +60,50 @@ async function reduz(){
   const q=await p.evaluate(()=>{const c=window.__grafo.cena(),a=c.projetar('M4');return {x:Math.round(a.x),y:Math.round(a.y)}});
   ok(q.x>96&&q.x<1344&&q.y>100&&q.y<700,'o assunto já está enquadrado',q);
   const t1=(await L.info(p)).teta;await p.waitForTimeout(1500);const t2=(await L.info(p)).teta;
-  ok(t1===t2,'a câmera não deriva',[t1,t2]);
+  ok(t1===t2,'a câmera fica parada',[t1,t2]);
+  const av=()=>p.evaluate(()=>{const a=document.getElementById('toc-aviso'),b=document.getElementById('toc-mov');return {aviso:a.hidden?'':document.getElementById('toc-aviso-txt').textContent,ligar:!a.hidden&&document.getElementById('toc-ligar').offsetParent!==null,press:b.getAttribute('aria-pressed'),rot:b.getAttribute('aria-label'),vis:!b.hidden&&b.offsetParent!==null}});
+  let m=await av();
+  ok(m.vis&&m.press==='false'&&/^Movimento desligado/.test(m.rot),'o botão Movimento aparece desligado',m);
+  ok(/O seu aparelho pede menos movimento/.test(m.aviso)&&m.ligar,'o tocador avisa que o aparelho pede menos movimento e mostra o botão Ligar o movimento',m);
+  ok((await L.est(p)).mov===false,'o estado diz movimento desligado');
+  await p.click('#toc-ligar');
+  await p.waitForTimeout(1600);
+  m=await av();let i1=await L.info(p);
+  ok(m.press==='true'&&m.aviso===''&&(await L.est(p)).mov===true,'um toque em Ligar o movimento liga e tira o aviso',m);
+  ok((await p.evaluate(()=>document.activeElement.id))==='toc-mov','o foco vai para o botão Movimento');
+  await p.waitForTimeout(900);let i2=await L.info(p);
+  ok(i2.viagem&&!i2.reduz&&(i1.teta!==i2.teta||i1.r!==i2.r),'com o movimento ligado, a câmera anda',[i1,i2]);
+  await p.evaluate(()=>window.__grafo.toc.ir(5));await p.waitForTimeout(500);i1=await L.info(p);
+  ok(i1.voo&&i1.cometa,'e o voo e o ponto de luz voltam',i1);
+  // volta ao começo do quadro 6 e desliga no mesmo instante, para as duas leituras caírem no mesmo quadro
+  await p.evaluate(()=>{window.__grafo.toc.ir(5);document.getElementById('toc-mov').click()});
+  await p.waitForTimeout(300);
+  m=await av();i1=await L.info(p);await p.waitForTimeout(900);i2=await L.info(p);
+  ok((await L.est(p)).i===5,'(as duas leituras caem no quadro 6)');
+  ok(m.press==='false'&&m.aviso==='Movimento desligado. Os quadros trocam por corte.','outro toque desliga e o aviso diz que foi desligado',m);
+  ok(!i2.voo&&!i2.cometa&&!i2.viagem&&i1.teta===i2.teta&&i1.r===i2.r,'desligado, a câmera para na hora',[i1,i2]);
+  await p.evaluate(()=>window.__grafo.toc.ir(5));
   await p.evaluate(()=>window.__grafo.toc.tique(30));
   ok((await L.est(p)).i===6,'o motion continua avançando, quadro a quadro');
   ok(!(await p.evaluate(()=>document.getElementById('toc-leg').classList.contains('entra'))),'a legenda entra sem animação');
+  console.log(logs.join('\n')||'  sem log no console');
+  await b.close();
+}
+async function movimento(alvo){
+  console.log('botão Movimento sem pedido do aparelho, '+alvo);
+  const {b,p,logs}=await L.abrir(alvo);
+  await p.evaluate(()=>window.__grafo.toc.abrir('motion'));
+  await p.waitForTimeout(600);
+  const m=await p.evaluate(()=>{const a=document.getElementById('toc-aviso'),b=document.getElementById('toc-mov'),r=b.getBoundingClientRect(),c=document.getElementById('toc-ctl').getBoundingClientRect(),pl=document.getElementById('toc-play').getBoundingClientRect();return {pw:Math.round(pl.width),ph:Math.round(pl.height),aviso:a.hidden,press:b.getAttribute('aria-pressed'),w:Math.round(r.width),h:Math.round(r.height),dentro:r.left>=c.left-1&&r.right<=c.right+1,sobra:document.getElementById('toc-ctl').scrollWidth-document.getElementById('toc-ctl').clientWidth}});
+  ok(m.press==='true'&&m.aviso,'o motion abre com o movimento ligado e sem aviso',m);
+  ok(m.w>=m.pw&&m.h>=m.ph&&m.dentro&&m.sobra<=0,'o botão Movimento cabe na barra do tocador e é do tamanho dos outros botões',m);
+  await p.waitForTimeout(3200);
+  const a=await L.info(p);await p.waitForTimeout(700);const z=await L.info(p);
+  ok(!z.voo&&z.viagem&&(a.teta!==z.teta||a.r!==z.r),'depois do voo, a câmera continua andando',[a,z]);
+  await p.evaluate(()=>window.__grafo.toc.movimento(false));
+  await p.waitForTimeout(300);
+  const d=await p.evaluate(()=>({aviso:document.getElementById('toc-aviso-txt').textContent,mov:window.__grafo.toc.estado().mov}));
+  ok(d.mov===false&&d.aviso==='Movimento desligado. Os quadros trocam por corte.','desligar pelo botão vale mesmo sem pedido do aparelho',d);
   console.log(logs.join('\n')||'  sem log no console');
   await b.close();
 }
@@ -125,6 +165,7 @@ async function semgl(){
   const qual=process.argv[2]||'tudo';
   if(qual==='tudo'||qual==='energia')await energia();
   if(qual==='tudo'||qual==='reduz')await reduz();
+  if(qual==='tudo'||qual==='mov'){await movimento('desk');await movimento('fone')}
   if(qual==='tudo'||qual==='ciclo'){await ciclo('desk');await ciclo('fone')}
   if(qual==='tudo'||qual==='semgl')await semgl();
   console.log(n,'conferências,',falhas.length,'falhas');

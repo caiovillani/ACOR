@@ -14,4 +14,4 @@ exports.abrir=async function(alvo,opc){
   return {b,p,logs,vp};
 };
 exports.est=p=>p.evaluate(()=>window.__grafo.toc.estado());
-exports.info=p=>p.evaluate(()=>{const c=window.__grafo.cena();if(!c)return null;const i=c.info();return {modo:i.modo,voo:i.voo,cometa:i.cometa,razao:i.razao,frame:i.render.frame,r:+i.cam.r.toFixed(2),teta:+i.cam.teta.toFixed(3)}});
+exports.info=p=>p.evaluate(()=>{const c=window.__grafo.cena();if(!c)return null;const i=c.info();return {modo:i.modo,voo:i.voo,cometa:i.cometa,viagem:i.viagem,reduz:i.reduz,razao:i.razao,frame:i.render.frame,r:+i.cam.r.toFixed(2),teta:+i.cam.teta.toFixed(3)}});

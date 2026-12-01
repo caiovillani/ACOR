@@ -324,12 +324,15 @@ var GRAFO = (function () {
      a cerca de 200 palavras por minuto, entre um mínimo e um máximo. Vale para o motion e para o ciclo. */
   var TEMPO = { base: 2.2, porPalavra: 0.3, min: 4.5, max: 11 };
   /* Regras de movimento, iguais em todos os quadros. Voo: a câmera leva de min a max segundos, conforme
-     a distância, o giro e a mudança de aproximação, e 'curto' ao retomar de uma pausa. Deriva: giro
-     leve enquanto o quadro espera. Energia: sem ação por ocioMs, a cena desenha a quadrosOcioso por
-     segundo; sem ação por repousoMs, para de desenhar até alguém mexer. */
+     a distância, o giro e a mudança de aproximação, e 'curto' ao retomar de uma pausa. Viagem: durante
+     todo o quadro a câmera gira em torno do assunto (giroPorSeg radianos por segundo, até giroMax no
+     quadro) e se aproxima (aproxPorSeg da distância por segundo, até aproxMax). Luz: o ponto de luz refaz o
+     caminho a cada 'volta' segundos, com 'pausa' entre as voltas. Energia: sem ação por ocioMs, a cena
+     desenha a quadrosOcioso por segundo; sem ação por repousoMs, para de desenhar até alguém mexer. */
   var MOVIMENTO = {
     voo: { min: 1.3, max: 2.8, curto: 1.0, base: 1.0, porDistancia: 0.045, porGiro: 0.9, porZoom: 0.012, arcoMax: 8 },
-    deriva: { amplitude: 0.03, ritmo: 0.22 },
+    viagem: { giroPorSeg: 0.04, giroMax: 0.4, aproxPorSeg: 0.02, aproxMax: 0.2 },
+    luz: { volta: 2.2, pausa: 0.5 },
     velocidades: [1, 1.5, 0.75],
     energia: { ocioMs: 20000, repousoMs: 180000, quadrosOcioso: 30 }
   };
@@ -415,7 +418,7 @@ var GRAFO = (function () {
     'Como a pasta oficial do ACOR no laptop, a que fica dentro de Nucleo-Gestor, se une a este repositório (especificação, pergunta 1).'
   ];
   var FONTES_GERAIS = 'Documento central (seções 9, 12.5 e 13), ADR-0001, especificação da fundação e macrofluxo (PR nº 3 do ACOR) e Resolução SMS nº 07/2026, lida na transcrição por OCR. Em divergência, o PDF da norma prevalece.';
-  var VERSAO = 'Versão 3, de 30/11/2026, com a visão em motion';
+  var VERSAO = 'Versão 4, de 01/12/2026, com movimento contínuo na visão em motion';
 
   return { PRAZOS: PRAZOS, TRILHAS: TRILHAS, NAO_MOSTRA: NAO_MOSTRA, FONTES_GERAIS: FONTES_GERAIS, VERSAO: VERSAO, nos: nos, arestas: arestas, GRUPOS: GRUPOS, FAMILIAS: FAMILIAS, REL: REL, CAMADAS: CAMADAS, FONTES: FONTES, ROTEIRO: ROTEIRO, MOTION: MOTION, CAPITULOS: CAPITULOS, TEMPO: TEMPO, MOVIMENTO: MOVIMENTO, Y: Y };
 })();

@@ -199,6 +199,12 @@ const porId = {}; G.nos.forEach(n => { porId[n.id] = n; });
 const vizinhos = id => new Set(G.arestas.filter(e => e.a === id || e.b === id).map(e => e.a === id ? e.b : e.a));
 confere(M.length > 0 && new Set(M.map(q => q.id)).size === M.length, 'motion: há quadro sem identificador ou com identificador repetido');
 confere(G.TEMPO.min > 0 && G.TEMPO.max > G.TEMPO.min && G.TEMPO.porPalavra > 0, 'motion: a regra de tempo é inválida');
+/* a viagem tem de ser vista e não pode enjoar: o giro de um quadro fica entre 0,1 e 0,4 radiano, e a aproximação entre 4% e 20% */
+const VG = G.MOVIMENTO.viagem, LZ = G.MOVIMENTO.luz;
+confere(!!VG && VG.giroPorSeg > 0 && VG.aproxPorSeg > 0 && VG.giroMax <= 0.4 && VG.aproxMax <= 0.2, 'motion: a regra da viagem da câmera é inválida');
+confere(!!VG && VG.giroPorSeg * G.TEMPO.min >= 0.1 && VG.aproxPorSeg * G.TEMPO.min >= 0.04, 'motion: no quadro mais curto a viagem da câmera é pequena demais para ser vista');
+confere(!!LZ && LZ.volta >= 1.4 && LZ.volta <= G.TEMPO.min && LZ.pausa >= 0 && LZ.pausa <= 2, 'motion: a regra do ponto de luz é inválida');
+confere(!G.MOVIMENTO.deriva, 'motion: a regra antiga de deriva voltou; a viagem a substitui');
 let capAnt = 0, tAnt = null, durTotal = 0, comAbertos = 0;
 const durs = [];
 M.forEach((q, i) => {

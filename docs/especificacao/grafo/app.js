@@ -11,7 +11,9 @@
     if (txt != null) e.textContent = txt;
     return e;
   }
-  var reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Movimento: 'reduz' começa no que o aparelho pede e muda pelo botão Movimento do tocador */
+  var mmMov = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var pedeMenos = !!(mmMov && mmMov.matches), reduz = pedeMenos, escolheuMov = false;
   function estreito() { return app.clientWidth <= 760; }
 
   /* ---------- Modelo ---------- */
@@ -384,6 +386,7 @@
     $('#toc-ficha').hidden = nome !== 'motion';
     $('#toc-vel').textContent = '1×'; $('#toc-vel').setAttribute('aria-label', 'Velocidade: 1 vez. Mudar');
     $('#vistas').hidden = true; tocEl.hidden = false;
+    pintarMov();
     $('#dica').classList.add('some');
     fecharPainelSeEstreito();
     if (!cena) toc.timer = setInterval(function () { if (!document.hidden) tique(0.25); }, 250);
@@ -408,6 +411,33 @@
   }
   var pararPasseio = sairTocador;
   /* quem escolhe outro item: no motion, pausa e mantém o tocador; no ciclo, sai */
+  function pintarMov() {
+    var b = $('#toc-mov'), a = $('#toc-aviso');
+    b.setAttribute('aria-pressed', reduz ? 'false' : 'true');
+    b.setAttribute('aria-label', reduz ? 'Movimento desligado. Ligar' : 'Movimento ligado. Desligar');
+    b.title = b.getAttribute('aria-label');
+    var mostra = reduz && !!toc && toc.prog === 'motion';
+    $('#toc-aviso-txt').textContent = !mostra ? '' : (pedeMenos && !escolheuMov
+      ? 'O seu aparelho pede menos movimento. Por isso o motion abriu com o movimento desligado: os quadros trocam por corte.'
+      : 'Movimento desligado. Os quadros trocam por corte.');
+    a.hidden = !mostra;
+    if (reduz) $('#toc-leg').classList.remove('entra');
+  }
+  function aplicarMovimento() {
+    pintarMov();
+    if (cena) cena.movimento();
+    if (toc) {
+      pintarTocador(false);
+      if (toc.prog === 'motion' && cena) cena.filme(toc.q[toc.i], { corte: reduz, curto: true });
+    }
+  }
+  function definirMovimento(liga) { reduz = !liga; escolheuMov = true; aplicarMovimento(); }
+  $('#toc-mov').addEventListener('click', function () { definirMovimento(reduz); });
+  $('#toc-ligar').addEventListener('click', function () { definirMovimento(true); $('#toc-mov').focus({ preventScroll: true }); });
+  if (mmMov) {
+    var ouvirMov = function (ev) { pedeMenos = !!ev.matches; if (!escolheuMov) { reduz = pedeMenos; aplicarMovimento(); } };
+    if (mmMov.addEventListener) mmMov.addEventListener('change', ouvirMov); else if (mmMov.addListener) mmMov.addListener(ouvirMov);
+  }
   function interromper() {
     if (toc && toc.prog === 'motion') pausar('ficha'); else sairTocador(true);
   }
@@ -1053,7 +1083,7 @@
     function cometaOn(lig, dur) {
       var ei = idxLig[lig[0] + '>' + lig[1]];
       if (ei == null || reduz) { cometaOff(); return; }
-      com = { c: curvas[ei], t: -0.25, dur: Math.max(1.4, dur) };
+      com = { c: curvas[ei], t: -0.25, dur: Math.max(1.4, dur) }; /* depois da primeira volta, segue em laço */
       cMat.uniforms.uCor.value.copy(cor(G.REL[G.arestas[ei].rel].cor));
       cMat.uniforms.uAlfa.value = 0;
       cometa.visible = true;
@@ -1070,7 +1100,11 @@
       cAttr.needsUpdate = true;
       var sobra = com.t - com.dur;
       cMat.uniforms.uAlfa.value = com.t < 0 ? 0 : (sobra > 0 ? Math.max(0, 1 - sobra / 0.6) : Math.min(1, 0.2 + com.t / 0.3));
-      if (sobra > 0.6) cometaOff();
+      if (sobra > 0.6) {
+        /* enquanto o quadro está na tela, o ponto de luz refaz o caminho */
+        if (toc && toc.tocando && toc.prog === 'motion' && !reduz) { com.t = -G.MOVIMENTO.luz.pausa; com.dur = G.MOVIMENTO.luz.volta; cMat.uniforms.uAlfa.value = 0; }
+        else cometaOff();
+      }
     }
 
     /* Estados visuais de nós e ligações */
@@ -1223,7 +1257,7 @@
     var cam = { alvo: new T.Vector3(-1.5, -2.6, -0.5), r: 105, teta: -0.95, fi: 0.95 };
     var meta = { alvo: new T.Vector3(-1.5, -2.6, -0.5), r: 58, teta: -0.36, fi: 1.2 };
     var auto = !reduz, autoBase = meta.teta, autoT = 0, ultimaAcao = 0, ultimoSinal = 0;
-    var voo = null, deriva = null;
+    var voo = null, trav = null, dirTrav = 1, pv = { a: new T.Vector3(), r: 0, t: 0, f: 0 };
     function ajusteTela(r) {
       var asp = tela.w / Math.max(tela.h, 1);
       return asp < 1.35 ? r * Math.min(2.1, 1 + (1.35 - asp) * 0.95) : r;
@@ -1234,7 +1268,7 @@
       meta.r = ajusteTela(v.r);
       meta.teta = v.teta; meta.fi = v.fi;
       if (nome === 'geral' && tela.w / tela.h < 0.9) { meta.teta = -1.0; meta.fi = 1.12; meta.r = 70; meta.alvo.set(0.5, -1.5, -0.5); }
-      auto = false; ultimaAcao = performance.now(); voo = null; deriva = null;
+      auto = false; ultimaAcao = performance.now(); voo = null; trav = null;
       if (nome === 'geral' && !reduz) { auto = true; autoBase = meta.teta; autoT = 0; }
     }
     function voarPara(id) {
@@ -1244,7 +1278,7 @@
       meta.alvo.copy(p);
       if (estreito()) meta.alvo.y -= r * 0.17;
       meta.r = r;
-      auto = false; ultimaAcao = performance.now(); voo = null; deriva = null;
+      auto = false; ultimaAcao = performance.now(); voo = null; trav = null;
     }
     /* Câmera de um quadro do motion. O quadro diz o assunto (os itens que têm de aparecer), o ângulo
        (t, f), a folga (zoom) e a distância mínima (dmin). Daqui sai a posição: a câmera mais próxima,
@@ -1286,36 +1320,55 @@
       if (y1 - y0 < 3) G.CAMADAS.forEach(function (c) { var yc = c.y * YS; if (yc > y1 + 0.5 && yc < y1 + 9 && pos.y > yc - 1.7) teto = true; });
       return { a: pos.clone().addScaledVector(vF, r), r: r, t: t, f: f, teto: teto };
     }
-    function camDoQuadro(q) {
-      var c = q.cam, ids = q.enq || idsTodos, f = c.f, d = null;
+    /* dT desloca o giro do roteiro; fFixo dispensa a regra da camada de cima */
+    function camDoQuadro(q, dT, fFixo) {
+      var c = q.cam, ids = q.enq || idsTodos, f = fFixo || c.f, d = null;
       for (var k = 0; k < 10; k++) {
-        d = enquadrar(ids, c.t, f, c.zoom || 0.6, c.dmin || 12);
-        if (!d.teto || c.livre || f >= 1.46) break;
+        d = enquadrar(ids, c.t + (dT || 0), f, c.zoom || 0.6, c.dmin || 12);
+        if (fFixo || !d.teto || c.livre || f >= 1.46) break;
         f = Math.min(1.46, f + 0.04);
       }
       return d;
     }
+    /* Viagem: a câmera não para durante o quadro. Ela vai da pose A (um pouco antes do giro do roteiro
+       e mais longe) à pose B (um pouco depois e na distância do enquadramento), no tempo do quadro. As
+       duas poses são enquadradas pelo mesmo cálculo, e a pose A só recua a partir dele, então o assunto
+       cabe na área livre do começo ao fim. */
+    function poseViagem(u) {
+      var A = trav.A, B = trav.B;
+      pv.a.lerpVectors(A.a, B.a, u); pv.r = A.r + (B.r - A.r) * u; pv.t = A.t + (B.t - A.t) * u; pv.f = A.f + (B.f - A.f) * u;
+      return pv;
+    }
+    function uViagem() { return (toc && trav && trav.dur > 0) ? Math.max(0, Math.min(1, toc.t / trav.dur)) : 0; }
     function filme(q, o) {
       var d = camDoQuadro(q);
       auto = false; ultimaAcao = performance.now();
-      meta.alvo.copy(d.a); meta.r = d.r; meta.teta = d.t; meta.fi = d.f;
-      deriva = { t: 0, base: d.t };
       if (o.corte) {
-        voo = null; cometaOff();
+        voo = null; trav = null; cometaOff();
+        meta.alvo.copy(d.a); meta.r = d.r; meta.teta = d.t; meta.fi = d.f;
         cam.alvo.copy(d.a); cam.r = d.r; cam.teta = d.t; cam.fi = d.f;
         return;
       }
       cam.teta -= Math.round((cam.teta - d.t) / (2 * Math.PI)) * 2 * Math.PI; /* giro pelo caminho mais curto */
+      var VG = G.MOVIMENTO.viagem, dq = q.dur || 6;
+      var gv = Math.min(VG.giroMax, VG.giroPorSeg * dq), ap = Math.min(VG.aproxMax, VG.aproxPorSeg * dq);
+      /* a viagem segue o sentido em que a câmera já vinha girando; ao retomar o mesmo quadro, mantém */
+      if (!(trav && trav.q === q) && Math.abs(d.t - cam.teta) > 0.02) dirTrav = d.t > cam.teta ? 1 : -1;
+      var B = camDoQuadro(q, dirTrav * gv / 2), A = camDoQuadro(q, -dirTrav * gv / 2, B.f);
+      A.r = Math.max(A.r, B.r) * (1 + ap);
+      trav = { q: q, A: A, B: B, dur: dq };
+      d = poseViagem(uViagem());
+      meta.alvo.copy(d.a); meta.r = d.r; meta.teta = d.t; meta.fi = d.f;
       var dist = cam.alvo.distanceTo(d.a), giro = Math.abs(cam.teta - d.t) + Math.abs(cam.fi - d.f);
       var V = G.MOVIMENTO.voo;
       var dur = o.curto ? V.curto : Math.max(V.min, Math.min(V.max, V.base + dist * V.porDistancia + giro * V.porGiro + Math.abs(cam.r - d.r) * V.porZoom));
       var perto = Math.max(cam.r, d.r) < 30;
-      voo = { a0: cam.alvo.clone(), r0: cam.r, t0: cam.teta, f0: cam.fi, a1: d.a, r1: d.r, t1: d.t, f1: d.f, t: 0, dur: dur, arco: o.curto ? 0 : Math.min(V.arcoMax, dist * (perto ? 0.2 : 0.06)) };
-      if (q.lig && !o.curto) cometaOn(q.lig, dur); else cometaOff();
+      voo = { a0: cam.alvo.clone(), r0: cam.r, t0: cam.teta, f0: cam.fi, a1: d.a.clone(), r1: d.r, t1: d.t, f1: d.f, t: 0, dur: dur, arco: o.curto ? 0 : Math.min(V.arcoMax, dist * (perto ? 0.2 : 0.06)) };
+      if (q.lig) cometaOn(q.lig, o.curto ? G.MOVIMENTO.luz.volta : dur); else cometaOff();
     }
-    function filmeFim() { voo = null; deriva = null; cometaOff(); meta.alvo.copy(cam.alvo); meta.r = cam.r; meta.teta = cam.teta; meta.fi = cam.fi; ultimaAcao = performance.now(); }
+    function filmeFim() { voo = null; trav = null; cometaOff(); meta.alvo.copy(cam.alvo); meta.r = cam.r; meta.teta = cam.teta; meta.fi = cam.fi; ultimaAcao = performance.now(); }
     function tocou() {
-      auto = false; ultimaAcao = performance.now(); deriva = null;
+      auto = false; ultimaAcao = performance.now();
       if (voo) { voo = null; meta.alvo.copy(cam.alvo); meta.r = cam.r; meta.teta = cam.teta; meta.fi = cam.fi; }
       if (toc && toc.tocando) pausar('toque');
       $('#dica').classList.add('some');
@@ -1556,16 +1609,26 @@
       if (auto) { autoT += dt; meta.teta = autoBase + Math.sin(autoT * 0.16) * 0.2; }
       else if (!reduz && !foco && !toc && agora - ultimaAcao > 30000 && nPont === 0) { auto = true; autoBase = meta.teta; autoT = 0; }
 
+      /* com o motion tocando, o destino da câmera é a pose da viagem neste instante do quadro. A meta
+         e o destino do voo acompanham essa pose: quem pausa vê a câmera parar onde ela ia chegar */
+      var viaja = !!(trav && toc && toc.tocando && toc.prog === 'motion' && !reduz);
+      if (viaja) {
+        poseViagem(uViagem());
+        meta.alvo.copy(pv.a); meta.r = pv.r; meta.teta = pv.t; meta.fi = pv.f;
+        if (voo) { voo.a1.copy(pv.a); voo.r1 = pv.r; voo.t1 = pv.t; voo.f1 = pv.f; }
+      }
       if (voo) {
-        /* voo dirigido: curva suave de aceleração e freio, com um leve recuo no meio do caminho */
+        /* voo dirigido: curva suave de aceleração e freio, com um leve recuo no meio do caminho. O voo
+           chega numa pose que já está andando, então a câmera não para quando ele acaba */
         voo.t += dtR * velF;
         var uv = Math.min(1, voo.t / voo.dur), ev = uv * uv * uv * (uv * (6 * uv - 15) + 10);
         cam.alvo.lerpVectors(voo.a0, voo.a1, ev);
         cam.r = voo.r0 + (voo.r1 - voo.r0) * ev + voo.arco * Math.sin(Math.PI * ev);
         cam.teta = voo.t0 + (voo.t1 - voo.t0) * ev; cam.fi = voo.f0 + (voo.f1 - voo.f0) * ev;
         if (uv >= 1) voo = null;
+      } else if (viaja) {
+        cam.alvo.copy(pv.a); cam.r = pv.r; cam.teta = pv.t; cam.fi = pv.f;
       } else {
-        if (deriva && toc && toc.tocando && !reduz) { deriva.t += dt; meta.teta = deriva.base + Math.sin(deriva.t * G.MOVIMENTO.deriva.ritmo) * G.MOVIMENTO.deriva.amplitude; }
         var k = reduz ? 1 : 1 - Math.exp(-dt * 4.2);
         cam.alvo.lerp(meta.alvo, k);
         cam.r += (meta.r - cam.r) * k; cam.teta += (meta.teta - cam.teta) * k; cam.fi += (meta.fi - cam.fi) * k;
@@ -1619,11 +1682,14 @@
     setTimeout(function () { $('#dica').classList.add('some'); }, 14000);
 
     return { estados: function () { estados(); medirInterface(); sujo = true; }, medir: function () { medirInterface(); sujo = true; }, voarPara: voarPara, vista: vista, filme: filme, filmeFim: filmeFim, limites: LIM,
+      /* para conferência: põe a câmera no ponto u (de 0 a 1) da viagem do quadro atual */
+      viagemEm: function (u) { if (!trav) return false; voo = null; poseViagem(Math.max(0, Math.min(1, u))); cam.alvo.copy(pv.a); cam.r = pv.r; cam.teta = pv.t; cam.fi = pv.f; meta.alvo.copy(pv.a); meta.r = pv.r; meta.teta = pv.t; meta.fi = pv.f; sujo = true; return true; },
+      movimento: function () { if (reduz) { voo = null; trav = null; cometaOff(); auto = false; } sujo = true; ultimoSinal = performance.now(); },
       projetar: function (id) { vProj.copy(P[id]).project(camera); return { x: (vProj.x * 0.5 + 0.5) * tela.w, y: (-vProj.y * 0.5 + 0.5) * tela.h, z: vProj.z }; },
-      trilha: rotulosTrilha, info: function () { return { morta: morta, perdida: perdida, razao: razao, modo: modo, voo: !!voo, cometa: !!com, tipo: tipoRT === T.HalfFloatType ? 'half' : 'byte', render: renderer.info.render, cam: cam }; } };
+      trilha: rotulosTrilha, info: function () { return { morta: morta, perdida: perdida, razao: razao, modo: modo, voo: !!voo, cometa: !!com, viagem: !!(trav && toc && toc.tocando && !reduz), reduz: reduz, tipo: tipoRT === T.HalfFloatType ? 'half' : 'byte', render: renderer.info.render, cam: cam }; } };
   }
 
   window.__grafo = { selecionar: selecionar, limpar: limpar, cena: function () { return cena; },
-    toc: { abrir: abrirTocador, sair: sairTocador, ir: irPara, tique: tique, tocar: tocar, pausar: pausar,
-      estado: function () { return toc ? { prog: toc.prog, i: toc.i, n: toc.q.length, t: toc.t, dur: toc.q[toc.i].dur, tocando: toc.tocando, fim: toc.fim, vel: toc.vel, pausaAuto: toc.pausaAuto, foco: toc.q[toc.i].foco, lig: toc.q[toc.i].lig, enq: toc.q[toc.i].enq, conj: toc.q[toc.i].conj ? Object.keys(toc.q[toc.i].conj) : null } : null; } } };
+    toc: { abrir: abrirTocador, sair: sairTocador, ir: irPara, tique: tique, tocar: tocar, pausar: pausar, movimento: definirMovimento,
+      estado: function () { return toc ? { prog: toc.prog, i: toc.i, n: toc.q.length, t: toc.t, dur: toc.q[toc.i].dur, tocando: toc.tocando, fim: toc.fim, vel: toc.vel, mov: !reduz, pausaAuto: toc.pausaAuto, foco: toc.q[toc.i].foco, lig: toc.q[toc.i].lig, enq: toc.q[toc.i].enq, conj: toc.q[toc.i].conj ? Object.keys(toc.q[toc.i].conj) : null } : null; } } };
 })();
