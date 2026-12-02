@@ -254,7 +254,6 @@ var GRAFO = (function () {
   E('M10', 'E11', 'apoia', 'D13');
   E('M10', 'E10', 'acomp', 'MAC'); E('M10', 'fext', 'acomp', 'MAC');
   E('M6', 'E06', 'apoia', 'MAC');
-  E('req', 'E06', 'cobre', 'ESP'); /* especificação, seção 6.5: a CMSMRI faz a pesquisa de preços quando o Núcleo está sobrecarregado */
   E('M11', 'fext', 'apoia', 'D13');
   E('M12', 'contrato', 'controla', 'D13');
 
@@ -265,6 +264,9 @@ var GRAFO = (function () {
   E('fin', 'E07', 'age', 'R07'); E('nuc', 'E08', 'age', 'R07'); E('dg', 'E08', 'age', 'R07');
   E('ord', 'E09', 'age', 'R07'); E('gab', 'E10', 'age', 'R07'); E('nuc', 'E10', 'age', 'R07');
   E('nuc', 'E11', 'age', 'R07'); E('req', 'E11', 'age', 'R07'); E('ger', 'fext', 'age', 'MAC');
+  /* especificação, seção 6.5: a CMSMRI faz a pesquisa de preços quando o Núcleo está sobrecarregado.
+     Fica depois das ligações "age em", para a ficha mostrar a regra antes da exceção */
+  E('req', 'E06', 'cobre', 'ESP');
   E('M5', 'pref', 'pede', 'D13');
   E('M5', 'pca', 'usa', 'D13'); E('M5', 'inst', 'usa', 'D13');
   E('M6', 'pncp', 'usa', 'D13'); E('M6', 'tabmun', 'usa', 'D13');
