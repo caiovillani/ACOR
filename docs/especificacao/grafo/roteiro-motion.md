@@ -2,7 +2,7 @@
 
 Este arquivo é gerado por `build.js` a partir de `grafo-data.js`. Não edite à mão: mude o roteiro em `grafo-data.js` (lista `MOTION`) e rode `node build.js`.
 
-A visão em motion conta o sistema novo em 33 quadros. Na velocidade normal ela dura 4 min 24 s. Cada quadro tem um destaque, um caminho, um enquadramento, uma legenda e um tempo. Versão 4, de 01/12/2026, com movimento contínuo na visão em motion.
+A visão em motion conta o sistema novo em 33 quadros. Na velocidade normal ela dura 4 min 24 s. Cada quadro tem um destaque, um caminho, um enquadramento, uma legenda e um tempo. Versão 5, de 02/12/2026, com os nomes dos motores fixados e o teste do motion em aparelho.
 
 ## Como ler um quadro
 
@@ -46,7 +46,7 @@ A visão em motion conta o sistema novo em 33 quadros. Na velocidade normal ela 
 | Quadro | Título | Destaque | Caminho | Enquadramento | Tempo | Legenda |
 | --- | --- | --- | --- | --- | --- | --- |
 | Q06 | M4 · Triagem de trilha e rito | Item M4 | PCA → M4 | Assunto: PCA, M4, M5. Giro −22°, altura 18°, folga 50%, distância mínima 15. | 7,0 s | O M4 decide a trilha e o rito do processo. Gera a lista de documentos exigidos. |
-| Q07 | M5 · Planejamento | Item M5 | M4 → M5 | Assunto: M4, M5, M6, PMS · PAS · LOA. Giro −18°, altura 18°, folga 50%, distância mínima 15. | 10,0 s | O M5 confere a demanda contra PMS, PAS, LOA e PCA. Se ela não está no plano, exige a justificativa e marca a aprovação do Prefeito. |
+| Q07 | M5 · Lastro de planejamento | Item M5 | M4 → M5 | Assunto: M4, M5, M6, PMS · PAS · LOA. Giro −18°, altura 18°, folga 50%, distância mínima 15. | 10,0 s | O M5 confere a demanda contra PMS, PAS, LOA e PCA. Se ela não está no plano, exige a justificativa e marca a aprovação do Prefeito. |
 | Q08 | M6 · Preços | Item M6 | M5 → M6 | Assunto: M5, M6, M7, PNCP, Tabela Municipal. Giro −15°, altura 18°, folga 55%, distância mínima 15. | 7,9 s | O M6 busca preços, monta a cesta e calcula o preço de referência. No credenciamento, usa a Tabela Municipal. |
 | Q09 | M7 · Peças | Item M7 | M6 → M7 | Assunto: M6, M7, M8, Memorando, Parecer. Giro −10°, altura 19°, folga 62%, distância mínima 15. | 10,0 s | O M7 gera as peças nos modelos dos Anexos da Resolução 07: Memorando, DFD, ETP, Mapa de Risco, TR e a minuta do Parecer do Ordenador. |
 | Q10 | M8 · Conformidade | Item M8 | M7 → M8 | Assunto: M7, M8, Assinatura, Memorando, Parecer. Giro −6°, altura 19°, folga 62%, distância mínima 15. | 9,4 s | O M8 confere cada peça contra as regras do M1, a coerência entre peças, a linguagem e a LGPD. Classifica os achados por gravidade. |
@@ -86,5 +86,5 @@ A visão em motion conta o sistema novo em 33 quadros. Na velocidade normal ela 
 | Quadro | Título | Destaque | Caminho | Enquadramento | Tempo | Legenda |
 | --- | --- | --- | --- | --- | --- | --- |
 | Q31 | Rotinas cíclicas | Conjunto de 4 itens | Sem caminho | Assunto: o conjunto em destaque. Giro 10°, altura 26°, folga 80%. | 8,5 s | Quatro rotinas se repetem: a maturação de cada peça, o acompanhamento semanal, a vigilância das normas e os prazos de contrato. |
-| Q32 | Perguntas em aberto | Conjunto de 13 itens | Sem caminho | Assunto: o conjunto em destaque. Giro −6°, altura 22°, folga 92%. | 9,1 s | 13 itens têm pergunta em aberto. Na cena, cada um leva um anel tracejado branco. O desenho não trata essas perguntas como decididas. |
+| Q32 | Perguntas em aberto | Conjunto de 12 itens | Sem caminho | Assunto: o conjunto em destaque. Giro −6°, altura 22°, folga 92%. | 9,1 s | 12 itens têm pergunta em aberto. Na cena, cada um leva um anel tracejado branco. O desenho não trata essas perguntas como decididas. |
 | Q33 | Fim | Cena inteira, sem destaque | Sem caminho | Assunto: a cena inteira. Giro −21°, altura 21°, folga 86%. | 8,2 s | Este é o desenho da proposta. Nenhum motor foi construído. Para ver um item e as suas ligações, clique nele. |

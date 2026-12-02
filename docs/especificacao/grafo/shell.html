@@ -271,6 +271,23 @@
     transition: opacity 0.6s ease; text-shadow: 0 0 6px #04070e;
   }
   #dica.some { opacity: 0; }
+  .ap-botoes { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 6px 6px; }
+  #ap-testar, #ap-copia { min-height: 32px; padding: 6px 10px; background: none; border: 1px solid var(--fio-forte); border-radius: 3px; font: 500 12px/1.25 var(--sans, inherit); color: var(--ink); text-align: left; }
+  #ap-testar:hover, #ap-copia:hover { background: rgba(143, 208, 255, 0.1); }
+  #ap-testar:disabled { opacity: 0.5; cursor: default; }
+  #ap-copia[hidden] { display: none; }
+  #ap-res:empty { display: none; }
+  #ap-res { outline: none; }
+  #ap-res p { margin: 0 0 4px; }
+  #ap-res .ap-v { color: var(--ink); font-weight: 600; font-size: 13px; }
+  #ap-res .ap-v.ok { color: var(--c-prep); }
+  #ap-res .ap-v.nao { color: var(--c-ofic); }
+  #ap-faixa {
+    position: absolute; left: 50%; bottom: calc(var(--pe, 130px) + 8px); transform: translateX(-50%); margin: 0; z-index: 6;
+    width: max-content; max-width: calc(100% - 32px); padding: 6px 10px; border: 1px solid var(--fio-forte); border-radius: 3px;
+    background: var(--painel); font: 500 12px/1.35 var(--mono); color: var(--ink); text-align: center; pointer-events: none;
+  }
+  #ap-faixa[hidden] { display: none; }
   #aviso { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--mute); pointer-events: none; }
   #aviso[hidden] { display: none; }
   #aviso p { max-width: 44ch; margin: 0; }
@@ -360,12 +377,21 @@
       <h3>Fontes</h3>
       <p class="nota-leg" id="fontes"></p>
       <p class="nota-leg" id="versao"></p>
+      <h3 id="h-ap">Teste neste aparelho</h3>
+      <p class="nota-leg" id="ap-nota"></p>
+      <div class="ap-botoes">
+        <button type="button" id="ap-testar" aria-describedby="ap-nota">Testar o motion neste aparelho</button>
+        <button type="button" id="ap-copia" hidden>Copiar o resultado</button>
+      </div>
+      <div class="nota-leg" id="ap-res" role="status" tabindex="-1"></div>
     </div>
     <div class="corpo" id="aba-ind" role="tabpanel" aria-labelledby="t-ind" hidden>
       <input type="search" id="busca" placeholder="Buscar item" aria-label="Buscar item">
       <div id="lista"></div>
     </div>
   </section>
+
+  <p id="ap-faixa" hidden></p>
 
   <aside id="ficha" class="vidro" hidden aria-label="Ficha do item">
     <button id="fecha" type="button" aria-label="Fechar a ficha">×</button>

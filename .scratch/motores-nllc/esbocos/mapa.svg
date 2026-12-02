@@ -2,9 +2,9 @@
 <defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5A6170"/></marker><marker id="setaF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1A202C"/></marker></defs>
 <rect width="1760" height="1170" fill="#FBFAF7"/>
 <text x="40" y="52" font-size="26" font-weight="700" fill="#1A202C">Mapa dos 12 motores: da fronteira ao primeiro corte</text>
-<text x="40" y="82" font-size="15" fill="#4A5568">14 decisões. A seta vai do ticket que bloqueia para o bloqueado. Borda grossa: livre agora (8, contando o 12). Esmaecidos: resolvidos em 02/12/2026.</text>
+<text x="40" y="82" font-size="15" fill="#4A5568">14 decisões. A seta vai do ticket que bloqueia para o bloqueado. Borda grossa: livre agora (7, contando o 12). Esmaecidos: resolvidos em 02/12/2026.</text>
 <rect x="40" y="108" width="350" height="766" rx="14" fill="none" stroke="#1A202C" stroke-width="2" stroke-dasharray="2 0"/>
-<text x="56" y="132" font-size="14" font-weight="700" fill="#1A202C">SEM BLOQUEIO: 7 abertos, 3 resolvidos</text>
+<text x="56" y="132" font-size="14" font-weight="700" fill="#1A202C">SEM BLOQUEIO: 6 abertos, 4 resolvidos</text>
 <text x="72" y="156" font-size="12" fill="#718096" font-style="italic">com o Caio, em conversa</text>
 <text x="72" y="508" font-size="12" fill="#718096" font-style="italic">tarefas do Caio</text>
 <text x="72" y="666" font-size="12" fill="#718096" font-style="italic">agente sozinho, na nuvem</text>
@@ -44,11 +44,12 @@
 <text x="82" y="252" font-size="15" font-weight="700" fill="#1A202C">02  Perguntas da fundação</text>
 <text x="82" y="272" font-size="12" fill="#2F5FD0">Conversa · HITL</text>
 </g>
-<g opacity="1">
-<rect x="70" y="294" width="290" height="54" rx="9" fill="#E8F0FE" stroke="#2F5FD0" stroke-width="2.4"/>
-<text x="82" y="316" font-size="15" font-weight="700" fill="#1A202C">03  Nomes M5/M6, condutor M10</text>
-<text x="82" y="336" font-size="12" fill="#2F5FD0">Conversa · HITL</text>
+<g opacity="0.55">
+<rect x="70" y="294" width="290" height="54" rx="9" fill="#E8F0FE" stroke="#2F5FD0" stroke-width="1.4"/>
+<text x="82" y="316" font-size="15" font-weight="700" fill="#1A202C">03  Nomes M5/M6 e condutor</text>
+<text x="82" y="336" font-size="12" fill="#2F5FD0">Conversa · HITL · RESOLVIDO</text>
 </g>
+<circle cx="344" cy="310" r="10" fill="#2F855A"/><path d="M339,310 l4,4 l7,-8" stroke="#FFF" stroke-width="2.4" fill="none"/>
 <g opacity="1">
 <rect x="70" y="358" width="290" height="54" rx="9" fill="#E8F0FE" stroke="#2F5FD0" stroke-width="2.4"/>
 <text x="82" y="380" font-size="15" font-weight="700" fill="#1A202C">04  Como os motores rodam</text>

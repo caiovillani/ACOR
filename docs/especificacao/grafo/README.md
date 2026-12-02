@@ -1,6 +1,6 @@
 # Grafo do sistema novo
 
-Situação: proposta para revisão, versão 4, de 01/12/2026.
+Situação: proposta para revisão, versão 5, de 02/12/2026.
 
 Esta pasta guarda as fontes da página que desenha o sistema novo de compras da CMSMRI em três dimensões. A página mostra quatro camadas: as normas, a fundação (M1 a M3), os motores (M4 a M12) e o processo oficial da Secretaria de Saúde. Nenhum motor foi construído. O desenho é da arquitetura proposta.
 
@@ -11,13 +11,15 @@ A página tem duas formas de percorrer o desenho sem clicar item por item:
 
 As duas usam o mesmo tocador: pausa, anterior, próximo, botão Movimento, velocidade e barra de progresso. O botão Movimento liga e desliga o movimento da câmera. Se o aparelho pede menos movimento, o motion abre com o movimento desligado, avisa na tela e mostra o botão "Ligar o movimento".
 
+No fim da legenda há o botão **Testar o motion neste aparelho**. Ele abre o motion por 20 segundos, mede a fluidez, o movimento, o avanço dos quadros e os controles, e diz se passou. O resultado fica só no aparelho e pode ser copiado. Ver "Teste em aparelho real", abaixo.
+
 Página publicada: <https://claude.ai/artifact/AuxoPVxpJZQoGNKosEhi4B>. O endereço é privado. Só abre para o dono e para quem ele convidar.
 
 ## Arquivos
 
 | Arquivo | O que é |
 | --- | --- |
-| `grafo-data.js` | O modelo: itens, ligações, prazos por trilha, perguntas em aberto e fontes. Também o roteiro do ciclo (`ROTEIRO`), o roteiro do motion (`MOTION`) e as regras de tempo, de movimento e de energia (`TEMPO` e `MOVIMENTO`). É o único arquivo que muda quando a arquitetura ou o roteiro muda |
+| `grafo-data.js` | O modelo: itens, ligações, prazos por trilha, perguntas em aberto e fontes. Também o roteiro do ciclo (`ROTEIRO`), o roteiro do motion (`MOTION`) e as regras de tempo, de movimento e de energia (`TEMPO` e `MOVIMENTO`) e os limites do teste em aparelho (`TESTE`). É o único arquivo que muda quando a arquitetura ou o roteiro muda |
 | `app.js` | A cena (three.js r160 e shaders em GLSL), a legenda, o índice, as fichas, o tocador e o cálculo da câmera de cada quadro |
 | `shell.html` | A estrutura e o estilo da página |
 | `build.js` | Junta os três arquivos acima em `grafo-sistema-novo.html` e gera `roteiro-motion.md` |
@@ -30,6 +32,7 @@ Página publicada: <https://claude.ai/artifact/AuxoPVxpJZQoGNKosEhi4B>. O endere
 | `teste4-viagem.js` | Teste da viagem da câmera: o assunto fica na área livre no começo, no meio e no fim de cada quadro, e a câmera anda entre as três medidas |
 | `teste4-estreito.js` | Teste do tocador em celular estreito: os botões cabem no tocador e na tela, de 320 a 400 px de largura |
 | `mede-movimento.js` | Mede, em tempo real, em que parte do tempo a cena anda na tela durante o motion |
+| `teste5-aparelho.js` | Teste do botão "Testar o motion neste aparelho": toca no botão com as medidas de cinco aparelhos conhecidos e do computador, e confere o resultado. Também testa o aparelho que pede menos movimento, a pausa e a troca de aba no meio do teste, a perda da cena no meio do teste e a página sem a cena |
 
 ## Como usar
 
@@ -43,9 +46,33 @@ node teste3-modos.js
 node teste4-viagem.js desk       # ou fone, ou tablet
 node teste4-estreito.js
 node mede-movimento.js desk x 60 # ou fone; troque x por reduz para simular aparelho que pede menos movimento
+node teste5-aparelho.js          # todos os cenários; ou um só, pelo nome: node teste5-aparelho.js "Pixel 7"
 ```
 
 Os arquivos gerados não entram no git.
+
+## Teste em aparelho real
+
+Os testes desta pasta rodam num navegador sem tela, que desenha por software. Eles não dizem como a página roda no aparelho de quem usa. Para isso existe o teste da própria página:
+
+1. Abra a página no aparelho.
+2. Abra a legenda. No celular, toque em "Legenda".
+3. Role até o fim e toque em **Testar o motion neste aparelho**.
+4. Espere 20 segundos, sem tocar na tela. O resultado aparece no fim da legenda.
+
+O teste passa quando as cinco medidas passam:
+
+| Medida | Passa quando |
+| --- | --- |
+| Fluidez | A cena desenha 20 quadros por segundo ou mais |
+| Movimento | Cinco pontos da cena andam mais de 2 pixels por segundo em 80% do tempo ou mais. Não vale quando o movimento está desligado |
+| Avanço | O motion sai do primeiro quadro |
+| Controles | Os botões do tocador e a legenda do quadro cabem na tela |
+| Cena | A cena em três dimensões não cai durante o teste |
+
+Os limites estão em `TESTE`, no `grafo-data.js`. Eles foram escolhidos por quem escreveu o teste. Não vêm de medição em aparelho real. Se o motion parar no meio, por toque ou por troca de aba, o teste diz que foi interrompido e não dá resultado, mesmo que o motion volte a tocar logo depois.
+
+O teste não envia nada. `teste5-aparelho.js` confere que a página não faz pedido de rede depois do toque no botão.
 
 ## Quando atualizar
 
@@ -68,6 +95,8 @@ A legenda só pode repetir o que o modelo diz. Se uma legenda ou a descrição d
 - a regra de que o M3 só lê o histórico do M2, contra a seção 7;
 - as nove perguntas em aberto da seção 8;
 - as 24 setas e as quatro rotinas do macrofluxo;
+- os nomes dos 12 motores, contra a tabela da seção 6 do macrofluxo;
+- qual condutor chama cada motor, contra a tabela da seção 7 do macrofluxo, com a regra do M10;
 - a integridade do modelo e a ausência de formatos de dado pessoal nos textos;
 - o roteiro do motion: cada caminho é uma ligação do modelo e toca o item em foco, os quadros seguem os 24 passos do ciclo na mesma ordem, cada volta vem logo depois do item de origem, o assunto do enquadramento inclui o foco e as pontas do caminho, o giro da câmera não passa de 0,35 radiano de um quadro para o outro, a legenda tem até 200 caracteres e só cita motor ou etapa que está no quadro ou ligado ao foco, e `roteiro-motion.md` está em dia com o modelo.
 
@@ -124,3 +153,7 @@ A conferência não cobre o sentido das legendas do motion: elas foram lidas con
 | 02/12/2026 | 4 | `confere.js` passou a conferir que cada relação tem o texto de chegada em `app.js` | Uma relação sem esse texto deixaria a ficha do item de destino com um rótulo vazio |
 | 02/12/2026 | 4 | Em `grafo-data.js`, a ligação da área requisitante com a E06 (relação `cobre`) foi para depois das ligações "age em". A ficha da E06 e a ficha da área requisitante passaram a mostrar a regra antes da exceção | A ficha lista os grupos de ligações na ordem do arquivo, e a exceção aparecia antes de "Age neste item: Núcleo temático" (auditoria de 02/12/2026, achado A10-01) |
 | 02/12/2026 | 4 | Em `app.js`, a opacidade da casca dos itens de nível 0 passou a ser o valor 0,3, escrito uma vez. A página não mudou | A linha escolhia entre dois valores iguais (achado A10-02) |
+| 02/12/2026 | 5 | O M5 passou a se chamar "M5 · Lastro de planejamento". Antes era "M5 · Planejamento" | O macrofluxo ganhou a tabela dos nomes dos 12 motores (seção 6). "Planejamento", sozinho, é o nome da fase anterior. Decisão de 02/12/2026: opção recomendada, aplicada a mando do coordenador |
+| 02/12/2026 | 5 | Entraram duas ligações de condução do M10: do condutor da fase preparatória e do condutor da fase externa. A descrição do M10 e a dos dois condutores dizem quando cada um chama. O M10 perdeu a marca de pergunta em aberto. São 157 ligações e 12 itens com pergunta em aberto | O macrofluxo ganhou a regra dos condutores (seção 7). Decisão de 02/12/2026: opção recomendada, aplicada a mando do coordenador |
+| 02/12/2026 | 5 | `confere.js` passou a comparar os nomes dos motores e os condutores do modelo com as seções 6 e 7 do macrofluxo. A contagem de perguntas em aberto usada no tempo do quadro deixou de estar escrita à mão | Sem isso, os nomes poderiam voltar a divergir. O número 13 estava fixo no código |
+| 02/12/2026 | 5 | Entrou o botão "Testar o motion neste aparelho", no fim da legenda, com os limites em `TESTE` e o teste `teste5-aparelho.js` | O teste em aparelho real estava em aberto desde a auditoria do grafo (achado A5-19). Os testes da nuvem não medem o aparelho de quem usa |

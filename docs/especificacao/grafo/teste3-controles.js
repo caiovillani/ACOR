@@ -1,5 +1,6 @@
 // Tocador: abre, anda sozinho, pausa, retoma, anterior e próximo, velocidade, ficha, aba oculta, fim e saída.
 const L=require('./lib3.js');
+const VER=require('./grafo-data.js').VERSAO.split(',')[0].toLowerCase();
 const falhas=[];let n=0;
 function ok(c,msg,extra){n++;if(!c){falhas.push(msg+(extra!==undefined?' ['+JSON.stringify(extra)+']':''));console.log('  FALHA',msg,extra!==undefined?JSON.stringify(extra):'')}else console.log('  ok',msg)}
 (async()=>{
@@ -9,7 +10,7 @@ function ok(c,msg,extra){n++;if(!c){falhas.push(msg+(extra!==undefined?' ['+JSON
   const at=(sel,a)=>p.evaluate(([s,a])=>document.querySelector(s).getAttribute(a),[sel,a]);
   const vis=sel=>p.evaluate(s=>{const e=document.querySelector(s);return !!e&&!e.hidden&&e.offsetParent!==null},sel);
   const foco=()=>p.evaluate(()=>document.activeElement&&(document.activeElement.id||document.activeElement.tagName));
-  ok(/versão 4/.test(await p.evaluate(()=>document.getElementById('contagem').textContent)),'a contagem diz versão 4');
+  ok((await p.evaluate(()=>document.getElementById('contagem').textContent)).includes(VER),'a contagem diz a versão do modelo: '+VER);
   if(alvo==='fone'){await p.click('#abre');await p.waitForTimeout(300)}
   // trilha escolhida antes, para ver o prazo na legenda
   await p.evaluate(()=>{const b=document.querySelectorAll('#trilhas button')[0];b.click()});

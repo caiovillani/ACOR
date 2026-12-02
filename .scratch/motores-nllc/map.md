@@ -1,6 +1,6 @@
 # Mapa: os 12 motores do sistema novo, com os pilotos A e B
 
-Situação: mapa aberto em 02/12/2026. Rastreador local: um arquivo por ticket em `issues/`. Fronteira em 02/12/2026: tickets 01, 02, 03, 04, 05, 07, 11 e 12.
+Situação: mapa aberto em 02/12/2026. Rastreador local: um arquivo por ticket em `issues/`. Fronteira em 02/12/2026: tickets 01, 02, 04, 05, 07, 11 e 12.
 
 Como ler: cada ticket é uma pergunta cuja resposta é uma decisão, não uma peça pronta. Um ticket está **livre** quando todos os tickets da linha `Blocked by` estão `resolved`. A **fronteira** é o conjunto de tickets abertos, livres e sem dono. Esboço do mapa: [esbocos/mapa.png](esbocos/mapa.png). Ordem das sessões: [storyboard.md](storyboard.md).
 
@@ -24,6 +24,7 @@ Confirmado pelo coordenador em 02/12/2026, no cartão de decisão do tópico. Co
 
 <!-- uma linha por ticket resolvido: [título](link): resumo da resposta -->
 
+- [Fixar os nomes de M5 e M6 e quem conduz o M10](issues/03-nomes-m5-m6-condutor-m10.md): M5 é Lastro de planejamento e M6 é Preços; a tabela de nomes fica na seção 6 do macrofluxo; o condutor da fase preparatória chama o M10 do protocolo até a publicação do edital, e depois chama o condutor da fase externa (opções recomendadas, aplicadas em 02/12/2026 a mando do coordenador).
 - [Levantar o fluxo de dispensa e inexigibilidade](issues/08-fluxo-dispensa-inexigibilidade.md): a Resolução 07 não dá etapas para a contratação direta; o M4 segue Lei 14.133, arts. 72, 74 e 75, e os checklists; seis lacunas foram para a consulta à Gerência e o acervo.
 - [Levantar como o M5 lê o PCA e a LOA](issues/09-leitura-do-pca.md): fonte canônica são as duas planilhas seladas do brain-planejamento; identificador é exercício mais ID, que muda entre exercícios; o M5 guarda ponteiro e hash, sem copiar linha.
 - [Avaliar o legado de preços para o M6](issues/10-legado-de-precos.md): adaptar a estatística da cesta e o cliente PNCP do nucleo-gestor; descartar como código os clientes do Extrema; não há cliente de Compras.gov.
@@ -41,7 +42,7 @@ Decisões anteriores ao mapa, que ele não reabre:
 
 - **M8 Conformidade.** Escala de gravidade dos achados e o que bloqueia a entrega. Como reaproveitar, por critério técnico, a skill `adversarial-verify` e o `lint` do motor antigo. Fica nítido depois do protótipo de peça ([Prototipar a peça gerada do dado único](issues/13-prototipo-da-peca.md)).
 - **M9 Entrega.** Formato do pacote para a pasta de rede, a lista de impressão e o mapa de assinaturas. Depende de como a peça sai ([Prototipar a peça gerada do dado único](issues/13-prototipo-da-peca.md)).
-- **M10 Acompanhamento.** Se o Ibtech e o AMM Licita podem ser lidos por máquina ou só por registro manual semanal. Quem conduz o M10 sai de [Fixar os nomes de M5 e M6 e quem conduz o M10](issues/03-nomes-m5-m6-condutor-m10.md).
+- **M10 Acompanhamento.** Se o Ibtech e o AMM Licita podem ser lidos por máquina ou só por registro manual semanal. Quem conduz o M10 está em [Fixar os nomes de M5 e M6 e quem conduz o M10](issues/03-nomes-m5-m6-condutor-m10.md): o condutor da fase em que o processo está.
 - **M11 Apoio à fase externa.** Em quais atos a CMSMRI é chamada de fato (esclarecimento, impugnação, análise de proposta, atestado). Pergunta P2 do documento central.
 - **M12 Execução.** Quais atos cobrir primeiro (P7). No credenciamento, como controlar o cadastro e a distribuição da demanda, que depende de [Fechar o escopo do piloto A](issues/11-escopo-piloto-a.md).
 - **M1 Vigilância normativa.** Com que frequência conferir nova edição da Resolução 07 e dos checklists (P17), e por qual canal.
