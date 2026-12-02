@@ -90,7 +90,7 @@ Uma **regra**:
 
 ```yaml
 - id: res07-art04-I-c-prazo
-  tipo: prazo                  # prazo | documento-exigido | limite-valor | parametro-preco | responsavel
+  tipo: prazo                  # prazo | documento-exigido | limite-valor | parametro-preco | responsavel | dever
   enunciado: Despacho ao Núcleo em até 3 dias úteis do despacho do gabinete
   valor: {max: 3, unidade: dias-uteis}
   aplica_a: {trilha: I}
@@ -228,6 +228,15 @@ Notas da norma:
 - Se as peças divergem do modelo, o processo é devolvido e o prazo fica congelado até a correção voltar.
 - Na trilha II, a norma lista DFD, ETP, Mapa de Risco e TR entre os anexos, mas diz que a obrigação de o requisitante elaborá-los é a diferença dos itens não padronizados. Quem elabora essas peças no consumo padronizado está em aberto (pergunta 9).
 
+Deveres da área requisitante que a tabela não mostra. Estão nas três trilhas do art. 4º, e foram lidos na transcrição por OCR em 02/12/2026:
+
+- Na E01, a norma orienta uma busca interna entre as Diretorias, para ver se há interesse compartilhado pelo objeto. É orientação, não obrigação.
+- Na E01, o ETP e o TR indicam a ficha orçamentária do objeto, e o ETP vai por e-mail ao setor financeiro, para a verificação prévia da dotação.
+- Na E01, o documento inicial precisa estar completo e assinado pelo Diretor ou Coordenador da área. Sem isso, o pedido não tramita e é devolvido.
+- Depois da E10, com o processo no setor de licitações, as Diretorias e a Coordenação informam o gestor e o fiscal do contrato sobre o andamento, e dão a eles cópia prévia do objeto.
+
+A norma também manda usar, na elaboração do ETP e do TR, o "Guia de Bolso desvendando o ETP e TR na Saúde", entregue na capacitação. O guia ainda não está no acervo; a busca por ele está no ticket [Trazer ao acervo os moldes dos Anexos e as normas que faltam](../../.scratch/motores-nllc/issues/06-acervo-de-fontes-e-moldes.md).
+
 Soma das janelas da E03 à E10, calculada por código a partir da tabela: de 18 a 39 dias nas trilhas I e III, e de 21 a 51 dias na trilha II. A soma mistura dias e dias úteis, não conta E01 e E02 e não conta congelamento. Ela serve só de ordem de grandeza.
 
 ### 6.4 Comportamento
@@ -238,10 +247,11 @@ Soma das janelas da E03 à E10, calculada por código a partir da tabela: de 18 
 4. **Congelar e retomar.** A devolução ao requisitante para a contagem. A entrega da correção retoma.
 5. **Apontar o próximo passo.** Diz qual é a próxima etapa e quem age.
 6. **Não acusar.** Atraso em etapa de outro setor aparece como alerta para acompanhamento, não como falha de alguém.
+7. **Lembrar os deveres do requisitante.** **[proposta]** Na E01 e depois da E10, o M3 mostra os deveres da seção 6.3 como itens a cumprir. A busca interna aparece como recomendada, e os outros três, como obrigatórios. Cada dever é uma regra do M1, do tipo `dever`. O dever cumprido entra no histórico do M2 como evento, com evidência.
 
 ### 6.5 O que a CMSMRI controla
 
-A CMSMRI age em E01, nas correções depois de uma devolução, na pesquisa de preços da E06 quando o Núcleo está sobrecarregado (informação do coordenador, de 28/11/2026; ver o macrofluxo, seção 3), e no acompanhamento da E11. As outras etapas são de outros setores. O M3 as acompanha a partir do que a planilha de controle, o Ibtech e o AMM Licita mostram.
+A CMSMRI age em E01, nas correções depois de uma devolução, na pesquisa de preços da E06 quando o Núcleo está sobrecarregado (informação do coordenador, de 28/11/2026; ver o macrofluxo, seção 3), e no acompanhamento da E11. Os quatro deveres da área requisitante, na seção 6.3, também são dela. As outras etapas são de outros setores. O M3 as acompanha a partir do que a planilha de controle, o Ibtech e o AMM Licita mostram.
 
 ### 6.6 Critérios de aceite
 
@@ -249,6 +259,7 @@ A CMSMRI age em E01, nas correções depois de uma devolução, na pesquisa de p
 - Mudar um prazo no arquivo de regra do M1 muda o resultado do M3, sem alterar código.
 - A soma das janelas calculada pelo M3 é igual à da seção 6.3.
 - Um feriado municipal no calendário desloca o vencimento de um prazo em dias úteis.
+- Um processo na E01, sem o registro do envio do ETP ao setor financeiro, aparece com esse dever pendente.
 
 ## 7. Como os três se ligam
 
@@ -269,10 +280,10 @@ Ordem de construção **[proposta]**: M1 com a Resolução 07 e os dois Decretos
 7. A Gerência de Compras e Licitações confirma a regra de preço por rito (seção 4.4, item 4)? O coordenador decidiu a licitação em 01/12/2026 e o credenciamento sem tabela em 02/12/2026. Há um rascunho de consulta à Gerência no documento central (seção 12.5).
 8. O padrão de identificador de processo (`<sigla>-<ano>-<sequencial>`) continua?
 9. Na trilha II, com itens de consumo padronizados, quem elabora DFD, ETP, Mapa de Risco e TR?
-
 ## 9. Fontes lidas para esta especificação
 
 - Resolução SMS nº 07/2026, arts. 1º a 18º, na transcrição por OCR de 04/06/2026 guardada no nucleo-gestor. O PDF não foi lido nesta data.
 - Lei 14.133/2021, art. 75, no texto local do nucleo-gestor. Os arts. 74 e 79 foram lidos em datas anteriores.
 - Decretos Municipais 4.441/2023 e 5.062/2026, lidos em 28/11/2026 nos PDFs.
 - Documento de leitura do rascunho do projeto, seções 11, 12 e 13.
+- Em 02/12/2026: Resolução SMS nº 07/2026, art. 4º, incisos I a III, relido na mesma transcrição, para os deveres da área requisitante da seção 6.3.
