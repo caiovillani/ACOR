@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1170" viewBox="0 0 1760 1170" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5A6170"/></marker><marker id="setaF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1A202C"/></marker></defs>
+<rect width="1760" height="1170" fill="#FBFAF7"/>
+<text x="40" y="52" font-size="26" font-weight="700" fill="#1A202C">Mapa dos 12 motores: da fronteira ao primeiro corte</text>
+<text x="40" y="82" font-size="15" fill="#4A5568">14 decisões. A seta vai do ticket que bloqueia para o bloqueado. Coluna da esquerda: livres agora. Esmaecidos: já resolvidos em 02/12/2026.</text>
+<rect x="40" y="108" width="350" height="766" rx="14" fill="none" stroke="#1A202C" stroke-width="2" stroke-dasharray="2 0"/>
+<text x="56" y="132" font-size="14" font-weight="700" fill="#1A202C">FRONTEIRA: 7 livres, 3 resolvidos</text>
+<text x="72" y="156" font-size="12" fill="#718096" font-style="italic">com o Caio, em conversa</text>
+<text x="72" y="508" font-size="12" fill="#718096" font-style="italic">tarefas do Caio</text>
+<text x="72" y="666" font-size="12" fill="#718096" font-style="italic">agente sozinho, na nuvem</text>
+<text x="470" y="132" font-size="14" font-weight="700" fill="#4A5568">Depois de um passo</text>
+<text x="850" y="132" font-size="14" font-weight="700" fill="#4A5568">Depois de dois</text>
+<text x="1230" y="132" font-size="14" font-weight="700" fill="#4A5568">Fecha o mapa</text>
+<path d="M360,543.0 L468,543.0" fill="none" stroke="#5A6170" stroke-width="2" marker-end="url(#seta)"/>
+<path d="M360,701.0 L468,701.0" fill="none" stroke="#5A6170" stroke-width="2" marker-end="url(#seta)"/>
+<path d="M360,385.0 L810,385.0 L810,622.0 L848,622.0" fill="none" stroke="#1A202C" stroke-width="2" stroke-linejoin="round" marker-end="url(#setaF)"/>
+<path d="M760,543.0 L810,543.0 L810,622.0 L848,622.0" fill="none" stroke="#1A202C" stroke-width="2" stroke-linejoin="round" marker-end="url(#setaF)"/>
+<path d="M760,701.0 L810,701.0 L810,622.0 L848,622.0" fill="none" stroke="#1A202C" stroke-width="2" stroke-linejoin="round" marker-end="url(#setaF)"/>
+<path d="M360,193.0 L1190,193.0" fill="none" stroke="#A0AEC0" stroke-width="1.6"/>
+<circle cx="1190" cy="193.0" r="3.5" fill="#A0AEC0"/>
+<path d="M360,257.0 L1190,257.0" fill="none" stroke="#A0AEC0" stroke-width="1.6"/>
+<circle cx="1190" cy="257.0" r="3.5" fill="#A0AEC0"/>
+<path d="M360,321.0 L1190,321.0" fill="none" stroke="#A0AEC0" stroke-width="1.6"/>
+<circle cx="1190" cy="321.0" r="3.5" fill="#A0AEC0"/>
+<path d="M360,385.0 L1190,385.0" fill="none" stroke="#A0AEC0" stroke-width="1.6"/>
+<circle cx="1190" cy="385.0" r="3.5" fill="#A0AEC0"/>
+<path d="M360,765.0 L1190,765.0" fill="none" stroke="#A0AEC0" stroke-width="1.6"/>
+<circle cx="1190" cy="765.0" r="3.5" fill="#A0AEC0"/>
+<path d="M360,829.0 L1190,829.0" fill="none" stroke="#A0AEC0" stroke-width="1.6"/>
+<circle cx="1190" cy="829.0" r="3.5" fill="#A0AEC0"/>
+<path d="M360,449.0 L1190,449.0" fill="none" stroke="#A0AEC0" stroke-width="1.6"/>
+<circle cx="1190" cy="449.0" r="3.5" fill="#A0AEC0"/>
+<path d="M1140,622.0 L1204,622.0 L1204,509.0 L1228,509.0" fill="none" stroke="#1A202C" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#setaF)"/>
+<path d="M1190,193.0 L1190,829.0" stroke="#A0AEC0" stroke-width="2.4"/>
+<path d="M1190,489.0 L1228,489.0" fill="none" stroke="#5A6170" stroke-width="2.2" marker-end="url(#seta)"/>
+<text x="1182" y="183.0" font-size="11" fill="#718096" text-anchor="end">7 entradas no 14</text>
+<g opacity="1">
+<rect x="70" y="166" width="290" height="54" rx="9" fill="#E8F0FE" stroke="#2F5FD0" stroke-width="2.4"/>
+<text x="82" y="188" font-size="15" font-weight="700" fill="#1A202C">01  Confirmar destino e marco</text>
+<text x="82" y="208" font-size="12" fill="#2F5FD0">Conversa · HITL</text>
+</g>
+<g opacity="1">
+<rect x="70" y="230" width="290" height="54" rx="9" fill="#E8F0FE" stroke="#2F5FD0" stroke-width="2.4"/>
+<text x="82" y="252" font-size="15" font-weight="700" fill="#1A202C">02  Perguntas da fundação</text>
+<text x="82" y="272" font-size="12" fill="#2F5FD0">Conversa · HITL</text>
+</g>
+<g opacity="1">
+<rect x="70" y="294" width="290" height="54" rx="9" fill="#E8F0FE" stroke="#2F5FD0" stroke-width="2.4"/>
+<text x="82" y="316" font-size="15" font-weight="700" fill="#1A202C">03  Nomes M5 e M6; condutor M10</text>
+<text x="82" y="336" font-size="12" fill="#2F5FD0">Conversa · HITL</text>
+</g>
+<g opacity="1">
+<rect x="70" y="358" width="290" height="54" rx="9" fill="#E8F0FE" stroke="#2F5FD0" stroke-width="2.4"/>
+<text x="82" y="380" font-size="15" font-weight="700" fill="#1A202C">04  Como os motores rodam</text>
+<text x="82" y="400" font-size="12" fill="#2F5FD0">Conversa · HITL</text>
+</g>
+<g opacity="1">
+<rect x="70" y="422" width="290" height="54" rx="9" fill="#E8F0FE" stroke="#2F5FD0" stroke-width="2.4"/>
+<text x="82" y="444" font-size="15" font-weight="700" fill="#1A202C">11  Escopo do piloto A</text>
+<text x="82" y="464" font-size="12" fill="#2F5FD0">Conversa · HITL</text>
+</g>
+<g opacity="1">
+<rect x="70" y="516" width="290" height="54" rx="9" fill="#FFF4DC" stroke="#B7791F" stroke-width="2.4"/>
+<text x="82" y="538" font-size="15" font-weight="700" fill="#1A202C">05  Unir histórico do ACOR</text>
+<text x="82" y="558" font-size="12" fill="#B7791F">Tarefa · HITL · no laptop</text>
+</g>
+<g opacity="1">
+<rect x="70" y="580" width="290" height="54" rx="9" fill="#FFF4DC" stroke="#B7791F" stroke-width="2.4"/>
+<text x="82" y="602" font-size="15" font-weight="700" fill="#1A202C">07  Consulta à Gerência (preço)</text>
+<text x="82" y="622" font-size="12" fill="#B7791F">Tarefa · HITL · fora do sistema</text>
+</g>
+<g opacity="0.55">
+<rect x="70" y="674" width="290" height="54" rx="9" fill="#E6F6EC" stroke="#2F855A" stroke-width="2.4"/>
+<text x="82" y="696" font-size="15" font-weight="700" fill="#1A202C">08  Dispensa e inexigib.</text>
+<text x="82" y="716" font-size="12" fill="#2F855A">Pesquisa · AFK · na nuvem · RESOLVIDO</text>
+</g>
+<circle cx="344" cy="690" r="10" fill="#2F855A"/><path d="M339,690 l4,4 l7,-8" stroke="#FFF" stroke-width="2.4" fill="none"/>
+<g opacity="0.55">
+<rect x="70" y="738" width="290" height="54" rx="9" fill="#E6F6EC" stroke="#2F855A" stroke-width="2.4"/>
+<text x="82" y="760" font-size="15" font-weight="700" fill="#1A202C">09  Como o M5 lê o PCA</text>
+<text x="82" y="780" font-size="12" fill="#2F855A">Pesquisa · AFK · na nuvem · RESOLVIDO</text>
+</g>
+<circle cx="344" cy="754" r="10" fill="#2F855A"/><path d="M339,754 l4,4 l7,-8" stroke="#FFF" stroke-width="2.4" fill="none"/>
+<g opacity="0.55">
+<rect x="70" y="802" width="290" height="54" rx="9" fill="#E6F6EC" stroke="#2F855A" stroke-width="2.4"/>
+<text x="82" y="824" font-size="15" font-weight="700" fill="#1A202C">10  Legado de preços (M6)</text>
+<text x="82" y="844" font-size="12" fill="#2F855A">Pesquisa · AFK · na nuvem · RESOLVIDO</text>
+</g>
+<circle cx="344" cy="818" r="10" fill="#2F855A"/><path d="M339,818 l4,4 l7,-8" stroke="#FFF" stroke-width="2.4" fill="none"/>
+<g opacity="1">
+<rect x="470" y="516" width="290" height="54" rx="9" fill="#FFF4DC" stroke="#B7791F" stroke-width="1.4"/>
+<text x="482" y="538" font-size="15" font-weight="700" fill="#1A202C">06  Moldes dos Anexos e normas</text>
+<text x="482" y="558" font-size="12" fill="#B7791F">Tarefa · HITL · no laptop</text>
+</g>
+<g opacity="1">
+<rect x="470" y="674" width="290" height="54" rx="9" fill="#E8F0FE" stroke="#2F5FD0" stroke-width="1.4"/>
+<text x="482" y="696" font-size="15" font-weight="700" fill="#1A202C">12  Escopo e rito do piloto B</text>
+<text x="482" y="716" font-size="12" fill="#2F5FD0">Conversa · HITL</text>
+</g>
+<g opacity="1">
+<rect x="850" y="595" width="290" height="54" rx="9" fill="#F1E9FB" stroke="#6B46C1" stroke-width="1.4"/>
+<text x="862" y="617" font-size="15" font-weight="700" fill="#1A202C">13  Protótipo da peça (DFD)</text>
+<text x="862" y="637" font-size="12" fill="#6B46C1">Protótipo · HITL · na nuvem</text>
+</g>
+<g opacity="1">
+<rect x="1230" y="470" width="290" height="54" rx="9" fill="#E8F0FE" stroke="#2F5FD0" stroke-width="1.4"/>
+<text x="1242" y="492" font-size="15" font-weight="700" fill="#1A202C">14  Primeiro corte e ordem</text>
+<text x="1242" y="512" font-size="12" fill="#2F5FD0">Conversa · HITL</text>
+</g>
+<rect x="1590" y="430" width="150" height="134" rx="14" fill="#1A202C"/>
+<text x="1665.0" y="460" font-size="13" font-weight="700" fill="#F6E05E" text-anchor="middle">DESTINO</text>
+<text x="1665.0" y="482" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Pedido de</text>
+<text x="1665.0" y="504" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">especificação do</text>
+<text x="1665.0" y="526" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">primeiro corte</text>
+<text x="1665.0" y="548" font-size="12" font-weight="400" fill="#FFFFFF" text-anchor="middle">(M2 a M9, pilotos A e B)</text>
+<path d="M1520,497.0 L1586,497.0" stroke="#1A202C" stroke-width="2.6" fill="none" marker-end="url(#setaF)"/>
+<text x="1555.0" y="521.0" font-size="12" fill="#1A202C" text-anchor="middle">/to-spec</text>
+<text x="1230" y="170" font-size="14" font-weight="700" fill="#1A202C">Legenda</text>
+<rect x="1230" y="188" width="30" height="20" rx="5" fill="#E8F0FE" stroke="#2F5FD0" stroke-width="1.6"/>
+<text x="1270" y="203" font-size="13" fill="#2D3748"><tspan font-weight="700">Conversa</tspan>: decisão em conversa com o Caio</text>
+<rect x="1230" y="218" width="30" height="20" rx="5" fill="#FFF4DC" stroke="#B7791F" stroke-width="1.6"/>
+<text x="1270" y="233" font-size="13" fill="#2D3748"><tspan font-weight="700">Tarefa</tspan>: trabalho manual que destrava decisão</text>
+<rect x="1230" y="248" width="30" height="20" rx="5" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.6"/>
+<text x="1270" y="263" font-size="13" fill="#2D3748"><tspan font-weight="700">Pesquisa</tspan>: fato buscado em fonte primária</text>
+<rect x="1230" y="278" width="30" height="20" rx="5" fill="#F1E9FB" stroke="#6B46C1" stroke-width="1.6"/>
+<text x="1270" y="293" font-size="13" fill="#2D3748"><tspan font-weight="700">Protótipo</tspan>: objeto rápido para reagir</text>
+<text x="1230" y="320" font-size="12" fill="#4A5568">Borda grossa: ticket livre agora.</text>
+<text x="1230" y="338" font-size="12" fill="#4A5568">HITL: com o Caio. AFK: agente sozinho.</text>
+<text x="40" y="910" font-size="15" font-weight="700" fill="#4A5568">NÉVOA: no escopo, mas ainda sem pergunta nítida</text>
+<rect x="40" y="922" width="405" height="48" rx="24" fill="#EDF2F7" stroke="#A0AEC0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="242" y="952" font-size="14" fill="#4A5568" text-anchor="middle">M8 gravidade e bloqueio</text>
+<rect x="465" y="922" width="405" height="48" rx="24" fill="#EDF2F7" stroke="#A0AEC0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="667" y="952" font-size="14" fill="#4A5568" text-anchor="middle">M9 pacote da pasta de rede</text>
+<rect x="890" y="922" width="405" height="48" rx="24" fill="#EDF2F7" stroke="#A0AEC0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1092" y="952" font-size="14" fill="#4A5568" text-anchor="middle">M10 Ibtech e AMM Licita</text>
+<rect x="1315" y="922" width="405" height="48" rx="24" fill="#EDF2F7" stroke="#A0AEC0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1517" y="952" font-size="14" fill="#4A5568" text-anchor="middle">M11 atos da fase externa</text>
+<rect x="40" y="984" width="405" height="48" rx="24" fill="#EDF2F7" stroke="#A0AEC0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="242" y="1014" font-size="14" fill="#4A5568" text-anchor="middle">M12 atos e credenciados</text>
+<rect x="465" y="984" width="405" height="48" rx="24" fill="#EDF2F7" stroke="#A0AEC0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="667" y="1014" font-size="14" fill="#4A5568" text-anchor="middle">M1 vigilância normativa</text>
+<rect x="890" y="984" width="405" height="48" rx="24" fill="#EDF2F7" stroke="#A0AEC0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1092" y="1014" font-size="14" fill="#4A5568" text-anchor="middle">Condutores por fase</text>
+<rect x="1315" y="984" width="405" height="48" rx="24" fill="#EDF2F7" stroke="#A0AEC0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1517" y="1014" font-size="14" fill="#4A5568" text-anchor="middle">Outros usuários (P5)</text>
+<line x1="40" y1="1072" x2="1720" y2="1072" stroke="#CBD5E0" stroke-width="1"/>
+<text x="40" y="1102" font-size="13" fill="#718096"><tspan font-weight="700">Fora do escopo:</tspan> evoluir o legado congelado · substituir papel, pasta de rede, Ibtech e AMM Licita · passos internos da Gerência · parecer jurídico · construir motores</text>
+<text x="40" y="1128" font-size="12" fill="#A0AEC0">Esboço de 02/12/2026. Fonte: .scratch/motores-nllc/ no repositório ACOR.</text>
+</svg>
