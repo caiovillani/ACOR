@@ -112,7 +112,7 @@ confere(tem('M3', 'M2', 'le') && !tem('M3', 'M2', 'dado'), 'o M3 deve só ler o 
 confere(tem('M3', 'M1', 'regra') && tem('M2', 'M1', 'regra'), 'M2 e M3 devem ler regras do M1');
 
 /* 6. O que a CMSMRI controla, contra a seção 6.5 */
-confere(/A CMSMRI age em E01, nas correções depois de uma devolução, no apoio à pesquisa de preços da E06 quando o Núcleo pede, e no acompanhamento da E11/.test(esp), 'a seção 6.5 mudou de texto');
+confere(/A CMSMRI age em E01, nas correções depois de uma devolução, na pesquisa de preços da E06 quando o Núcleo está sobrecarregado \(informação do coordenador, de 28\/11\/2026; ver o macrofluxo, seção 3\), e no acompanhamento da E11/.test(esp), 'a seção 6.5 mudou de texto');
 confere(tem('req', 'E01', 'age') && tem('req', 'E06', 'apoia') && tem('req', 'E11', 'age'), 'faltam ligações da área requisitante com E01, E06 ou E11');
 
 /* 7. Perguntas em aberto, contra a seção 8 */
