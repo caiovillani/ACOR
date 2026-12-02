@@ -53,6 +53,8 @@ Atualize `grafo-data.js` quando mudar um motor, uma etapa, um prazo, uma norma o
 
 Para mudar a visão em motion, mude a lista `MOTION` em `grafo-data.js`. Cada quadro diz o destaque, o caminho, o assunto do enquadramento, o ângulo da câmera, a folga e a legenda. A posição da câmera não é escrita à mão: a página calcula, para a tela de quem vê, a câmera mais próxima em que o assunto cabe entre o título e a legenda. Por isso o mesmo quadro serve ao computador e ao celular.
 
+Uma relação nova entre itens pede duas coisas: a relação em `REL`, no `grafo-data.js`, e o texto de chegada na lista `ENTRA`, no `app.js`. `confere.js` falha se o texto de chegada faltar.
+
 A legenda só pode repetir o que o modelo diz. Se uma legenda ou a descrição do item em foco mudar, `confere.js` falha até alguém reler a legenda contra o modelo e rodar `node confere.js --legendas-lidas`.
 
 ## O que a conferência cobre
@@ -76,6 +78,7 @@ A conferência não cobre o sentido das legendas do motion: elas foram lidas con
 - O fluxo de dispensa e de inexigibilidade (Resolução 07, art. 5º), que ainda não foi desenhado.
 - Os passos internos da fase externa, que são da Gerência de Compras e Licitações.
 - O motor atual do nucleo-gestor, as skills do repositório Extrema e os processos já feitos, que ficam como acervo e casos de teste.
+- Como a pasta oficial do ACOR no laptop, a que fica dentro de Nucleo-Gestor, se une a este repositório (especificação, pergunta 1).
 
 ## Histórico
 
@@ -115,3 +118,7 @@ A conferência não cobre o sentido das legendas do motion: elas foram lidas con
 | 01/12/2026 | 4 | A pergunta em aberto do M6 passou a dizer a decisão do coordenador para a licitação (média da Resolução 07, com a justificativa do método) e o que falta: a confirmação da Gerência | O coordenador decidiu o método de preço em 01/12/2026. A especificação mudou na pergunta 7 |
 | 02/12/2026 | 4 | A pergunta em aberto do M6 passou a dizer a decisão do coordenador para o credenciamento sem tabela (mediana) | O coordenador decidiu em 02/12/2026. A especificação ganhou a tabela do método de preço por rito (seção 4.4, item 4) |
 | 02/12/2026 | 4 | `confere.js` passou a ler o novo texto da seção 6.5 da especificação. A página não mudou | A seção 6.5 passou a dizer que a CMSMRI faz a pesquisa de preços da E06 quando o Núcleo está sobrecarregado, como o macrofluxo já dizia (auditoria de 02/12/2026, achado A6-01) |
+| 02/12/2026 | 4 | A ligação da área requisitante com a E06 passou a dizer "age, quando o Núcleo está sobrecarregado, em". Antes dizia "apoia". Entrou a relação `cobre` | A seção 6.5 da especificação deixou de falar em apoio em 02/12/2026, e o grafo não tinha acompanhado (auditoria de 02/12/2026, achado A7-03) |
+| 02/12/2026 | 4 | O comentário do cabeçalho de `grafo-data.js` passou a dizer "Versão 4 do modelo" | Dizia "Versão 3", e a constante `VERSAO` diz versão 4 (achado A6-08) |
+| 02/12/2026 | 4 | A lista "O que o grafo não mostra", deste README, ganhou o quarto ponto, sobre a pasta oficial do ACOR no laptop | A página mostra os quatro pontos desde a versão 3, e o README mostrava três (achado A7-04) |
+| 02/12/2026 | 4 | `confere.js` passou a conferir que cada relação tem o texto de chegada em `app.js` | Uma relação sem esse texto deixaria a ficha do item de destino com um rótulo vazio |
