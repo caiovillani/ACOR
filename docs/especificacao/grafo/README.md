@@ -33,6 +33,7 @@ Página publicada: <https://claude.ai/artifact/AuxoPVxpJZQoGNKosEhi4B>. O endere
 | `teste4-estreito.js` | Teste do tocador em celular estreito: os botões cabem no tocador e na tela, de 320 a 400 px de largura |
 | `mede-movimento.js` | Mede, em tempo real, em que parte do tempo a cena anda na tela durante o motion |
 | `teste5-aparelho.js` | Teste do botão "Testar o motion neste aparelho": toca no botão com as medidas de cinco aparelhos conhecidos e do computador, e confere o resultado. Também testa o aparelho que pede menos movimento, a pausa e a troca de aba no meio do teste, a perda da cena no meio do teste e a página sem a cena |
+| `teste6-legenda.js` | Teste da legenda com o tocador aberto: a legenda termina acima do tocador, e o botão do teste, no fim dela, pode ser tocado. Roda no motion e em "Percorrer o ciclo", em dois celulares, num tablet e em dois computadores |
 
 ## Como usar
 
@@ -47,6 +48,7 @@ node teste4-viagem.js desk       # ou fone, ou tablet
 node teste4-estreito.js
 node mede-movimento.js desk x 60 # ou fone; troque x por reduz para simular aparelho que pede menos movimento
 node teste5-aparelho.js          # todos os cenários; ou um só, pelo nome: node teste5-aparelho.js "Pixel 7"
+node teste6-legenda.js
 ```
 
 Os arquivos gerados não entram no git.
@@ -158,3 +160,4 @@ A conferência não cobre o sentido das legendas do motion: elas foram lidas con
 | 02/12/2026 | 5 | `confere.js` passou a comparar os nomes dos motores e os condutores do modelo com as seções 6 e 7 do macrofluxo. A contagem de perguntas em aberto usada no tempo do quadro deixou de estar escrita à mão | Sem isso, os nomes poderiam voltar a divergir. O número 13 estava fixo no código |
 | 02/12/2026 | 5 | Entrou o botão "Testar o motion neste aparelho", no fim da legenda, com os limites em `TESTE` e o teste `teste5-aparelho.js` | O teste em aparelho real estava em aberto desde a auditoria do grafo (achado A5-19). Os testes da nuvem não medem o aparelho de quem usa |
 | 02/12/2026 | 5 | Em `teste5-aparelho.js`, o cenário da pausa passou a dar os dois toques no botão de tocar dentro da página, um logo depois do outro. Abaixo de 10 quadros por segundo, o teste passou a aceitar metade do tempo em movimento. No cenário sem a cena, o roteiro passou a tocar em "Legenda" antes do botão. A página não mudou | O segundo toque do roteiro chegava depois de a página já ter encerrado o teste, e o roteiro parava por falta do botão. No navegador da nuvem, que desenha por software, duas medidas seguidas podem cair no mesmo quadro. Sem a cena, a página abre no índice, e o botão fica na legenda |
+| 02/12/2026 | 5 | Com o tocador aberto, a legenda passou a terminar 8 pixels acima dele, no celular, no tablet e no computador. Entrou o teste `teste6-legenda.js` | O tocador cobria o fim da legenda, onde fica o botão do teste em aparelho. No celular, o botão não podia ser tocado com o motion aberto. Visto em simulação depois do teste do coordenador no aparelho dele |
