@@ -292,7 +292,7 @@ var GRAFO = (function () {
     ord: 'Falta confirmar se a ordenadora de despesas da E09 e a Secretária da E10 são a mesma autoridade (especificação, pergunta 4).',
     M1: 'Falta definir quem confere as regras extraídas contra o PDF da Resolução 07 (especificação, pergunta 5).',
     d4483: 'O PDF deste decreto precisa entrar no acervo de fontes (especificação, pergunta 6).',
-    M6: 'Falta a Gerência confirmar a regra de preço. Na licitação, o coordenador decidiu em 01/12/2026 pela média da Resolução 07, com a justificativa do método que o Decreto 4.441 exige. No credenciamento sem tabela, o padrão de trabalho é a mediana. Há um rascunho de consulta à Gerência (especificação, pergunta 7).',
+    M6: 'Falta a Gerência confirmar a regra de preço. Na licitação, o coordenador decidiu em 01/12/2026 pela média da Resolução 07, com a justificativa do método que o Decreto 4.441 exige. No credenciamento sem tabela, decidiu em 02/12/2026 pela mediana. Há um rascunho de consulta à Gerência (especificação, pergunta 7).',
     M2: 'Falta confirmar o padrão de identificador de processo: sigla, ano e sequencial (especificação, pergunta 8).',
     E01: 'Na trilha II, com itens de consumo padronizados, falta saber quem elabora DFD, ETP, Mapa de Risco e TR (especificação, pergunta 9).',
     M4: 'O fluxo de dispensa e de inexigibilidade, do art. 5º da Resolução 07, ainda não está desenhado (macrofluxo, seção 5).',
