@@ -262,6 +262,8 @@
   }
   #repouso[hidden] { display: none; }
   #app.tocando #repouso { bottom: var(--pe, 130px); }
+  /* com o tocador aberto, a legenda termina acima dele, para o fim dela (e o botão do teste) não ficar por baixo */
+  #app.tocando #painel { max-height: calc(100% - 132px - var(--pe, 130px)); }
   @media (min-width: 761px) {
     #app.em-motion #painel, #app.em-motion #dica { display: none; }
   }
@@ -323,6 +325,7 @@
     #toc-mov span { display: none; }
     #toc-txt { font-size: 13.5px; line-height: 1.4; }
     #app.tocando #ficha { bottom: var(--pe, 120px); max-height: 40%; }
+    #app.tocando #painel { bottom: var(--pe, 120px); max-height: none; }
     #repouso { bottom: 58px; }
     #vistas .sep { order: -1; }
     .rot { font-size: 10px; }
