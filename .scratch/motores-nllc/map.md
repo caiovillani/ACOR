@@ -1,6 +1,6 @@
 # Mapa: os 12 motores do sistema novo, com os pilotos A e B
 
-Situação: mapa aberto em 02/12/2026. Rastreador local: um arquivo por ticket em `issues/`.
+Situação: mapa aberto em 02/12/2026. Rastreador local: um arquivo por ticket em `issues/`. Fronteira em 02/12/2026: tickets 01, 02, 03, 04, 05, 07, 11 e 12.
 
 Como ler: cada ticket é uma pergunta cuja resposta é uma decisão, não uma peça pronta. Um ticket está **livre** quando todos os tickets da linha `Blocked by` estão `resolved`. A **fronteira** é o conjunto de tickets abertos, livres e sem dono. Esboço do mapa: [esbocos/mapa.png](esbocos/mapa.png). Ordem das sessões: [storyboard.md](storyboard.md).
 
@@ -18,6 +18,7 @@ Proposta de 02/12/2026, a confirmar pelo coordenador no ticket [Confirmar o dest
 - Este repositório é **público**. Nada de dado pessoal, nome de pessoa atendida ou documento assinado nos tickets (ADR-0001). Valores de demandas do PCA podem entrar, porque o PCA é publicado (Lei 14.133, art. 12, § 1º).
 - Separar sempre fato, inferência e decisão. Não dar como fato o que o documento central marca como inferência.
 - Português, frases curtas, sem travessão.
+- Desvios do método, em 02/12/2026: o destino foi proposto pelo agente, não fechado em conversa ao vivo, e por isso vai a confirmar no ticket 01. As pesquisas ficaram no ramo do PR, não em ramos `research/`, porque esta sessão só pode gravar num ramo.
 
 ## Decisions so far
 
@@ -43,8 +44,6 @@ Decisões anteriores ao mapa, que ele não reabre:
 - **M12 Execução.** Quais atos cobrir primeiro (P7). No credenciamento, como controlar o cadastro e a distribuição da demanda, que depende de [Fechar o escopo do piloto A](issues/11-escopo-piloto-a.md).
 - **M1 Vigilância normativa.** Com que frequência conferir nova edição da Resolução 07 e dos checklists (P17), e por qual canal.
 - **Condutores.** Um condutor por fase. A forma sai de [Decidir como os motores e o condutor rodam no laptop](issues/04-forma-de-execucao.md); a divisão das fases, de [Definir o primeiro corte](issues/14-corte-do-primeiro-esqueleto.md).
-- **Outros usuários.** Se coordenações dos dispositivos e o setor de compras vão ler ou escrever no sistema (P5). Sai de [Confirmar o destino e o marco do mapa](issues/01-destino-e-marco.md) se o coordenador já souber.
-
 - **M5 entre exercícios.** Como ligar a mesma demanda em PCAs de anos diferentes, já que o ID muda e não há tabela de correspondência. Fica nítido com o escopo dos pilotos.
 
 ## Out of scope
@@ -54,3 +53,9 @@ Decisões anteriores ao mapa, que ele não reabre:
 - Conduzir os passos internos da Gerência de Compras e Licitações na fase externa. São de outro órgão; o M11 só dá apoio técnico.
 - Parecer jurídico. O M1 devolve regra; não interpreta caso concreto (fundação, seção 4.5).
 - Construir motores. Este mapa entrega decisões; a construção segue `/to-spec`, `/to-tickets` e `/implement`.
+
+## Histórico
+
+- 02/12/2026, auditoria W1 ([registro da auditoria](auditoria-2026-12-02.md)): nota com os dois desvios do método (W1-04).
+- 02/12/2026, auditoria W1 ([registro da auditoria](auditoria-2026-12-02.md)): "Outros usuários (P5)" saiu da névoa, porque já é pergunta do ticket 01, e a linha em branco extra foi removida (W1-05, W1-06).
+- 02/12/2026, auditoria W1 ([registro da auditoria](auditoria-2026-12-02.md)): linha da fronteira acrescentada: o 12 ficou livre quando o 08 foi resolvido (W1-13).

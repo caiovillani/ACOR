@@ -6,7 +6,7 @@ from html import escape
 
 import os
 S = os.path.dirname(os.path.abspath(__file__))
-T = {t["n"]: t for t in json.loads(subprocess.check_output(["python3", f"{S}/tickets.py", "json"]))}
+T = {t["n"]: t for t in json.loads(subprocess.check_output([sys.executable, f"{S}/tickets.py", "json"]))}
 
 COR = {  # preenchimento, borda, texto do rótulo
     "grilling": ("#E8F0FE", "#2F5FD0", "Conversa"),
@@ -17,7 +17,7 @@ COR = {  # preenchimento, borda, texto do rótulo
 CURTO = {
     1: "Confirmar destino e marco",
     2: "Perguntas da fundação",
-    3: "Nomes M5 e M6; condutor M10",
+    3: "Nomes M5/M6, condutor M10",
     4: "Como os motores rodam",
     5: "Unir histórico do ACOR",
     6: "Moldes dos Anexos e normas",
@@ -42,6 +42,7 @@ POS = {
 }
 BUS = 1190
 RESOLVIDOS = {8, 9, 10}
+LIVRES = [n for n in sorted(T) if n not in RESOLVIDOS and all(b in RESOLVIDOS for b in T[n]["bloq"])]
 JUNTA = 810
 out = []
 a = out.append
@@ -53,11 +54,11 @@ a('<defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7"
   '<path d="M0,0 L10,5 L0,10 z" fill="#1A202C"/></marker></defs>')
 a(f'<rect width="{W}" height="{H}" fill="#FBFAF7"/>')
 a('<text x="40" y="52" font-size="26" font-weight="700" fill="#1A202C">Mapa dos 12 motores: da fronteira ao primeiro corte</text>')
-a('<text x="40" y="82" font-size="15" fill="#4A5568">14 decisões. A seta vai do ticket que bloqueia para o bloqueado. Coluna da esquerda: livres agora. Esmaecidos: já resolvidos em 02/12/2026.</text>')
+a(f'<text x="40" y="82" font-size="15" fill="#4A5568">14 decisões. A seta vai do ticket que bloqueia para o bloqueado. Borda grossa: livre agora ({len(LIVRES)}, contando o 12). Esmaecidos: resolvidos em 02/12/2026.</text>')
 
 # Faixas da fronteira
 a('<rect x="40" y="108" width="350" height="766" rx="14" fill="none" stroke="#1A202C" stroke-width="2" stroke-dasharray="2 0"/>')
-a('<text x="56" y="132" font-size="14" font-weight="700" fill="#1A202C">FRONTEIRA: 7 livres, 3 resolvidos</text>')
+a('<text x="56" y="132" font-size="14" font-weight="700" fill="#1A202C">SEM BLOQUEIO: 7 abertos, 3 resolvidos</text>')
 for y, txt in [(144, "Com o Caio, em conversa"), (506, "Tarefas do Caio"), (676, "Agente sozinho, na nuvem")]:
     pass
 faixas = [(156, "com o Caio, em conversa"), (508, "tarefas do Caio"), (666, "agente sozinho, na nuvem")]
@@ -99,13 +100,13 @@ for n, t in T.items():
             a(f'<path d="M{x1},{y1} L{x2 - 2},{y2}" fill="none" stroke="#5A6170" stroke-width="2" marker-end="url(#seta)"/>')
 a(f'<path d="M{BUS},{min(ys_bus)} L{BUS},{max(ys_bus)}" stroke="#A0AEC0" stroke-width="2.4"/>')
 a(f'<path d="M{BUS},{y14 - 8} L{POS[14][0] - 2},{y14 - 8}" fill="none" stroke="#5A6170" stroke-width="2.2" marker-end="url(#seta)"/>')
-a(f'<text x="{BUS - 8}" y="{min(ys_bus) - 10}" font-size="11" fill="#718096" text-anchor="end">7 entradas no 14</text>')
+a(f'<text x="{BUS - 8}" y="{min(ys_bus) - 10}" font-size="11" fill="#718096" text-anchor="end">7 entradas no 14, mais a do 13</text>')
 
 # Caixas
 for n, (x, y) in POS.items():
     t = T[n]
     fill, borda, rot = COR[t["tipo"]]
-    fronteira = not t["bloq"]
+    fronteira = n in LIVRES
     feito = n in RESOLVIDOS
     a(f'<g opacity="{0.55 if feito else 1}">')
     a(f'<rect x="{x}" y="{y}" width="{BW}" height="{BH}" rx="9" fill="{fill}" stroke="{borda}" '
@@ -148,7 +149,7 @@ fy = 922
 a(f'<text x="40" y="{fy - 12}" font-size="15" font-weight="700" fill="#4A5568">NÉVOA: no escopo, mas ainda sem pergunta nítida</text>')
 nevoa = ["M8 gravidade e bloqueio", "M9 pacote da pasta de rede", "M10 Ibtech e AMM Licita",
          "M11 atos da fase externa", "M12 atos e credenciados", "M1 vigilância normativa",
-         "Condutores por fase", "Outros usuários (P5)"]
+         "Condutores por fase", "M5 entre exercícios"]
 for i, txt in enumerate(nevoa):
     col, lin = i % 4, i // 4
     x, y = 40 + col * 425, fy + lin * 62

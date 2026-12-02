@@ -5,7 +5,7 @@ from html import escape
 Q = [
     dict(n=1, icone="nuvem", cor="#2F855A", quando="Feito em 02/12/2026", quem="Agente sozinho",
          titulo="Pesquisas 08, 09 e 10",
-         entra="Fontes locais: Resolução 07, Lei 14.133, brain-planejamento, Extrema",
+         entra="Fontes locais: Resolução 07, Lei 14.133, brain-planejamento, Extrema e nucleo-gestor",
          sai="Três notas com fato e fonte, ligadas aos tickets",
          destrava="Piloto B (12) e o corte (14)"),
     dict(n=2, icone="conversa", cor="#2F5FD0", quando="Próxima conversa", quem="Caio e Claude",

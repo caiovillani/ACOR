@@ -23,5 +23,10 @@ Resolvido em 02/12/2026 por pesquisa (agente sozinho). Nota completa: [pesquisa/
 - O art. 5º da Resolução 07 não traz etapas, prazos nem responsáveis para a contratação direta. Ele cita o Decreto 4.441/2023 e reproduz os dois checklists da Gerência (transcrição por OCR).
 - O mínimo legal do processo está na Lei 14.133, art. 72. A inexigibilidade do art. 74, III, pede duas provas: serviço numa das alíneas "a" a "h" e notória especialização (§ 3º). A dispensa por valor soma o gasto do exercício em objetos do mesmo ramo (art. 75, § 1º).
 - Ordem proposta para a triagem do M4 (inferência; cada critério tem fonte na nota): credenciamento; inviabilidade de competição; licitação fracassada há menos de um ano; emergência; dispensa por valor; licitação como regra.
-- Lacunas novas: autoridade que autoriza a contratação direta; se o fluxo do art. 4º vale também para ela; se o ETP é obrigatório; quantos orçamentos (3 no checklist, 5 ou mais no art. 11, § 1º); unidade gestora da SMS; valor vigente dos limites (o Decreto 12.807/2025 não está no acervo). Foram para os tickets 06 e 07.
+- Lacunas novas: autoridade que autoriza a contratação direta; se o fluxo do art. 4º vale também para ela; se o ETP é obrigatório; quantos orçamentos (3 no checklist, 5 ou mais no art. 11, § 1º, da Resolução 07); unidade gestora da SMS; valor vigente dos limites (o Decreto 12.807/2025 não está no acervo). O valor dos limites foi para [Trazer ao acervo os moldes dos Anexos e as normas que faltam](06-acervo-de-fontes-e-moldes.md); as outras cinco foram para [Enviar à Gerência a consulta sobre preço por rito](07-consulta-a-gerencia.md).
 - Pontos de OCR a conferir no PDF estão listados na nota.
+
+## Histórico
+
+- 02/12/2026, auditoria W1 ([registro da auditoria](../auditoria-2026-12-02.md)): a citação do art. 11, § 1º, passou a nomear a Resolução 07 (W1-11).
+- 02/12/2026, auditoria W1 ([registro da auditoria](../auditoria-2026-12-02.md)): destino de cada lacuna explicitado, com nome e link dos tickets (W1-09).
