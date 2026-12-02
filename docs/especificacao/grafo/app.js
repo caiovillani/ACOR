@@ -856,7 +856,7 @@
       if (n.g === 'etapa') m.rotation.y = Math.PI / 6;
       var extras = [];
       if (NIVEL[n.g] === 0) {
-        var fu = { uCor: u.uCor, uQuente: u.uQuente, uApaga: u.uApaga, uAlfa: { value: n.g === 'fund' ? 0.3 : 0.3 } };
+        var fu = { uCor: u.uCor, uQuente: u.uQuente, uApaga: u.uApaga, uAlfa: { value: 0.3 } };
         var casca = new T.LineSegments(n.g === 'fund' ? gFioFund : gFioMotor,
           new T.ShaderMaterial({ uniforms: fu, vertexShader: VS_FIO, fragmentShader: FS_FIO, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
         casca.position.copy(p); scene.add(casca); extras.push(casca);
