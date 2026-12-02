@@ -35,6 +35,8 @@ const CENARIOS = [
     await p.goto('file://' + path.join(__dirname, 'teste.html')); await p.waitForTimeout(4000);
     const estreito = await p.evaluate(() => document.getElementById('app').clientWidth <= 760);
     if (estreito) await p.click('#abre');
+    /* sem a cena, a página abre no índice: a pessoa toca em "Legenda" para chegar ao botão */
+    if (await p.evaluate(() => document.getElementById('t-leg').getAttribute('aria-selected') !== 'true')) await p.click('#t-leg');
     const antes = pedidos.length;
     await p.click('#ap-testar');
     /* pausa e retoma em menos de um passo de medida: o teste tem de notar mesmo assim */
