@@ -57,16 +57,16 @@ Escala de gravidade do projeto: S0 bloqueia, S1 grave, S2 moderado, S3 leve.
 | W1-16 | S3 | 8 | `esboco_mapa.py` chamava `python3`, que pode não existir no laptop Windows, onde a convenção é `py -3.13`. | O script chama o mesmo Python que o roda (`sys.executable`). | corrigido |
 | W1-17 | S3 | 8 | O README dos esboços dizia que eles vêm de `tickets.py`, sem avisar que o texto dos tickets lá é anterior às respostas. | README diz o que é lido de `tickets.py` e que a fonte viva é `issues/`. | corrigido |
 | W1-18 | S3 | 10 | A mensagem final de 02/12 dizia que seis lacunas foram para a consulta à Gerência. Foram cinco; a sexta (valor dos limites) foi para o ticket 06. | Mensagem editada com [Edit:]; o ticket 08 diz o destino de cada lacuna. | corrigido |
-| W1-19 | S3 | 10 | O cartão de decisão justifica a recomendação dizendo que o piloto B é "contratação direta". O rito do piloto B ainda está aberto no ticket 12. | Nenhuma: o cartão não pode ser editado. Fica registrado aqui e no relatório. | pendente |
+| W1-19 | S3 | 10 | O cartão de decisão justifica a recomendação dizendo que o piloto B é "contratação direta". O rito do piloto B ainda está aberto no ticket 12. | O cartão foi retirado sem escolha e trocado por outro, com as mesmas opções e o motivo corrigido (02/12/2026, a pedido do coordenador). | corrigido |
 | W1-20 | S3 | 12 | A lista de progresso de 02/12 disse que as citações das notas foram conferidas. Foram conferidas por amostra. | Nenhuma: a lista é de tarefa encerrada. Fica registrado aqui. | pendente |
 | W1-21 | S3 | 11 | A memória `mapa-wayfinder-motores` não tinha a linha "Why", e `projeto-automacao-nllc` passava de 4 KB. | Linha "Why" acrescentada; arquivo encurtado para menos de 4 KB. | corrigido |
 | W1-22 | S3 | 12 | Os PNG finais de 02/12 não foram abertos antes da entrega. A abertura nesta auditoria achou W1-13 e W1-15. | PNG refeitos e abertos nesta auditoria. | corrigido |
 
-Contagem: 22 achados; 2 S2 e 20 S3; nenhum S0 ou S1. Corrigidos: 19. Pendentes: 3 (W1-02, W1-19, W1-20).
+Contagem: 22 achados; 2 S2 e 20 S3; nenhum S0 ou S1. Corrigidos: 20. Pendentes: 2 (W1-02, W1-20).
 
 ## Perguntas em aberto
 
-- Nenhuma pergunta nova para o coordenador. A decisão do destino continua no cartão de 02/12; a justificativa dele tem o reparo de W1-19.
+- Nenhuma pergunta nova para o coordenador. A decisão do destino está no cartão novo de 02/12, com o motivo corrigido (W1-19).
 
 ## O que ficou aquém do plano
 
@@ -77,3 +77,4 @@ Contagem: 22 achados; 2 S2 e 20 S3; nenhum S0 ou S1. Corrigidos: 19. Pendentes: 
 ## Histórico
 
 - 02/12/2026: registro criado, com os achados W1-01 a W1-22 e as correções aplicadas nos originais.
+- 02/12/2026: W1-19 corrigido. O cartão do destino foi retirado e reemitido com o motivo certo, a pedido do coordenador no tópico de pendências.
