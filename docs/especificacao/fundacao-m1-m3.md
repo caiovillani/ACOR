@@ -229,7 +229,7 @@ Soma das janelas da E03 à E10, calculada por código a partir da tabela: de 18 
 
 ### 6.5 O que a CMSMRI controla
 
-A CMSMRI age em E01, nas correções depois de uma devolução, no apoio à pesquisa de preços da E06 quando o Núcleo pede, e no acompanhamento da E11. As outras etapas são de outros setores. O M3 as acompanha a partir do que a planilha de controle, o Ibtech e o AMM Licita mostram.
+A CMSMRI age em E01, nas correções depois de uma devolução, na pesquisa de preços da E06 quando o Núcleo está sobrecarregado (informação do coordenador, de 28/11/2026; ver o macrofluxo, seção 3), e no acompanhamento da E11. As outras etapas são de outros setores. O M3 as acompanha a partir do que a planilha de controle, o Ibtech e o AMM Licita mostram.
 
 ### 6.6 Critérios de aceite
 
