@@ -105,6 +105,18 @@ Uma **regra**:
 2. **Extrair regras.** A IA propõe as regras a partir do texto. Uma pessoa confere cada regra contra o PDF. Regra não conferida fica marcada e pode ser usada só com aviso.
 3. **Responder consulta.** Dado um tipo de regra, uma trilha e um rito, devolve as regras aplicáveis, com fonte e situação de conferência.
 4. **Registrar divergência.** Quando duas normas tratam o mesmo ponto de forma diferente, o M1 guarda as duas e não escolhe. A escolha é uma decisão humana gravada em `aplicacao.yaml`, com responsável, data e motivo. Exemplo real: a Resolução 07, art. 12, manda usar a média; o Decreto 4.441, art. 14, § 1º, fala em mediana ou menor valor, e aceita outro critério justificado.
+
+   Método de preço por rito, estado em 02/12/2026 (vai para `aplicacao.yaml` quando o M1 existir):
+
+   | Rito | Método do preço de referência | Base | Situação |
+   | --- | --- | --- | --- |
+   | Licitação | Média de 3 ou mais preços válidos, com a mediana e o menor valor ao lado e a justificativa do método | Resolução 07, art. 12; Decreto 4.441, art. 14, § 1º | Decidido pelo coordenador em 01/12/2026 |
+   | Credenciamento com tabela municipal | Valor da tabela | Decreto 4.441, art. 36, § 2º | Regra do decreto |
+   | Credenciamento sem tabela | Mediana da pesquisa de mercado, com a média e o menor valor ao lado | Decreto 4.441, art. 36, § 2º | Decidido pelo coordenador em 02/12/2026 |
+   | Dispensa | Menor preço de 3 orçamentos | Checklist de dispensa da Gerência ("Rev. 230725"), reproduzido na Resolução 07 | Regra do checklist, lida na transcrição por OCR |
+   | Inexigibilidade | Média praticada como teto, com 3 notas fiscais ou contratos anteriores | Checklist de inexigibilidade da Gerência ("Rev 17112025"), reproduzido na Resolução 07 | Regra do checklist, lida na transcrição por OCR |
+
+   A Gerência de Compras e Licitações ainda não confirmou essas regras (pergunta 7).
 5. **Vigiar mudança.** Periodicamente, compara o hash do arquivo vigente com o registrado. Hash diferente abre uma revisão das regras daquela norma. O M1 nunca altera regra sozinho.
 
 ### 4.5 Limites
@@ -254,7 +266,7 @@ Ordem de construção **[proposta]**: M1 com a Resolução 07 e os dois Decretos
 4. A ordenadora de despesas da E09 e a Secretária da E10 são a mesma autoridade? A norma descreve as duas etapas em separado.
 5. Quem confere as regras extraídas contra o PDF da Resolução 07? Os anexos têm revisão humana pendente.
 6. O PDF do Decreto 4.483/2023 precisa entrar no acervo de fontes.
-7. A Gerência de Compras e Licitações confirma a regra de preço? Na licitação, o coordenador decidiu em 01/12/2026: a média do art. 12 da Resolução 07, com a mediana e o menor valor ao lado e a justificativa do método, que o art. 14, § 1º, do Decreto 4.441 exige para outro critério. No credenciamento sem tabela, o padrão de trabalho é a mediana (Decreto 4.441, art. 36, § 2º), ainda sem decisão. Há um rascunho de consulta à Gerência sobre isso.
+7. A Gerência de Compras e Licitações confirma a regra de preço por rito (seção 4.4, item 4)? O coordenador decidiu a licitação em 01/12/2026 e o credenciamento sem tabela em 02/12/2026. Há um rascunho de consulta à Gerência no documento central (seção 12.5).
 8. O padrão de identificador de processo (`<sigla>-<ano>-<sequencial>`) continua?
 9. Na trilha II, com itens de consumo padronizados, quem elabora DFD, ETP, Mapa de Risco e TR?
 
