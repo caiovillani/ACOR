@@ -32,7 +32,7 @@ Página publicada: <https://claude.ai/artifact/AuxoPVxpJZQoGNKosEhi4B>. O endere
 | `teste4-viagem.js` | Teste da viagem da câmera: o assunto fica na área livre no começo, no meio e no fim de cada quadro, e a câmera anda entre as três medidas |
 | `teste4-estreito.js` | Teste do tocador em celular estreito: os botões cabem no tocador e na tela, de 320 a 400 px de largura |
 | `mede-movimento.js` | Mede, em tempo real, em que parte do tempo a cena anda na tela durante o motion |
-| `teste5-aparelho.js` | Teste do botão "Testar o motion neste aparelho": toca no botão com as medidas de cinco aparelhos conhecidos e do computador, e confere o resultado. Também testa o aparelho que pede menos movimento, a pausa no meio do teste e a página sem a cena |
+| `teste5-aparelho.js` | Teste do botão "Testar o motion neste aparelho": toca no botão com as medidas de cinco aparelhos conhecidos e do computador, e confere o resultado. Também testa o aparelho que pede menos movimento, a pausa e a troca de aba no meio do teste, a perda da cena no meio do teste e a página sem a cena |
 
 ## Como usar
 
@@ -70,7 +70,7 @@ O teste passa quando as cinco medidas passam:
 | Controles | Os botões do tocador e a legenda do quadro cabem na tela |
 | Cena | A cena em três dimensões não cai durante o teste |
 
-Os limites estão em `TESTE`, no `grafo-data.js`. Eles foram escolhidos por quem escreveu o teste. Não vêm de medição em aparelho real. Se o motion parar no meio, por toque ou por troca de aba, o teste diz que foi interrompido e não dá resultado.
+Os limites estão em `TESTE`, no `grafo-data.js`. Eles foram escolhidos por quem escreveu o teste. Não vêm de medição em aparelho real. Se o motion parar no meio, por toque ou por troca de aba, o teste diz que foi interrompido e não dá resultado, mesmo que o motion volte a tocar logo depois.
 
 O teste não envia nada. `teste5-aparelho.js` confere que a página não faz pedido de rede depois do toque no botão.
 

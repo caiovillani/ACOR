@@ -18,7 +18,9 @@ const CENARIOS = [
   { nome: 'iPad (gen 7)', ctx: ap('iPad (gen 7)') },
   { nome: 'computador 1440 por 900', ctx: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 } },
   { nome: 'iPhone 13 que pede menos movimento', ctx: Object.assign(ap('iPhone 13'), { reducedMotion: 'reduce' }), menos: true },
-  { nome: 'iPhone 13 com pausa no meio', ctx: ap('iPhone 13'), pausa: true },
+  { nome: 'iPhone 13 com pausa e retomada no meio', ctx: ap('iPhone 13'), pausa: true },
+  { nome: 'iPhone 13 com troca de aba no meio', ctx: ap('iPhone 13'), oculta: true },
+  { nome: 'computador com perda da cena no meio', ctx: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, perde: true },
   { nome: 'computador sem cena em três dimensões', ctx: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, semgl: true }
 ];
 (async () => {
@@ -35,7 +37,18 @@ const CENARIOS = [
     if (estreito) await p.click('#abre');
     const antes = pedidos.length;
     await p.click('#ap-testar');
-    if (c.pausa) { await p.waitForTimeout(3000); await p.click('#toc-play'); }
+    /* pausa e retoma em menos de um passo de medida: o teste tem de notar mesmo assim */
+    if (c.pausa) { await p.waitForTimeout(3000); await p.click('#toc-play'); await p.waitForTimeout(60); await p.click('#toc-play'); }
+    /* a aba fica oculta e volta: a página pausa e retoma sozinha, e o teste tem de parar */
+    if (c.oculta) {
+      await p.waitForTimeout(3000);
+      await p.evaluate(async () => {
+        const muda = v => { Object.defineProperty(document, 'hidden', { get: () => v, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); };
+        muda(true); await new Promise(r => setTimeout(r, 300)); muda(false);
+      });
+    }
+    /* o contexto gráfico cai e não volta: depois de 6 s a página troca a cena pelo aviso */
+    if (c.perde) { await p.waitForTimeout(3000); await p.evaluate(() => document.getElementById('gl').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); }
     const t0 = Date.now();
     await p.waitForFunction(() => !window.__grafo.teste.rodando() && !!window.__grafo.teste.ultimo(), null, { timeout: (T.seg + 15) * 1000 });
     const seg = (Date.now() - t0) / 1000;
@@ -64,8 +77,10 @@ const CENARIOS = [
     confere(!/[—–]/.test(r.texto), 'há travessão no resultado');
     if (c.semgl) {
       confere(r.estado === 'nao' && /não abriu a cena em três dimensões/.test(L), 'sem cena, o teste deveria dizer que não passou e por quê');
-    } else if (c.pausa) {
-      confere(r.estado === 'interrompido' && /parou antes do fim/.test(L) && seg < T.seg, 'com a pausa, o teste deveria parar e dizer que foi interrompido');
+    } else if (c.pausa || c.oculta) {
+      confere(r.estado === 'interrompido' && /parou antes do fim/.test(L) && seg < 6, 'com a pausa ou a troca de aba, o teste deveria parar logo e dizer que foi interrompido');
+    } else if (c.perde) {
+      confere(r.estado === 'nao' && /Cena: caiu durante o teste e não voltou/.test(L) && seg < T.seg, 'com a perda da cena, o teste deveria dizer que não passou e por quê');
     } else {
       confere(seg >= T.seg - 4 && seg <= T.seg + 6, 'o teste durou ' + seg.toFixed(1) + ' s, e o previsto é ' + T.seg);
       confere(m.iMax >= 1, 'o motion não saiu do primeiro quadro');

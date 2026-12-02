@@ -496,6 +496,7 @@
   }
   function pausar(motivo) {
     if (!toc || !toc.tocando) return;
+    if (apRodando) apRodando.pausou = true;
     toc.tocando = false; toc.pausaAuto = motivo || null;
     pintarTocador(false);
   }
@@ -1693,6 +1694,7 @@
      Abre o motion, mede por G.TESTE.seg segundos e diz se passou. Os limites estão em G.TESTE.
      Nada sai do aparelho: o resultado aparece no fim da legenda e pode ser copiado. */
   var apRodando = null, apUltimo = null;
+  var AP_PAROU = 'O motion parou antes do fim do teste. Toque em "Testar de novo" e não toque na tela até o resultado aparecer.';
   var AP_CTL = ['toc-ant', 'toc-play', 'toc-prox', 'toc-mov', 'toc-vel', 'toc-ficha', 'toc-sai'];
   $('#ap-nota').textContent = 'O teste abre a visão em motion por ' + G.TESTE.seg + ' segundos e mede se ela roda bem neste aparelho. Nada sai do aparelho. Não toque na tela durante o teste.';
   function apDoisDig(n) { return (n < 10 ? '0' : '') + n; }
@@ -1740,11 +1742,14 @@
     faixa.hidden = false;
     function pintarFaixa(falta) { faixa.textContent = 'Teste do motion: faltam ' + falta + ' s. Não toque na tela.'; }
     pintarFaixa(T.seg);
-    apRodando = { timer: setInterval(function () {
+    apRodando = { pausou: false, timer: setInterval(function () {
+      /* a cena caiu e não voltou: o programa já trocou a cena pelo aviso, e não há mais o que medir */
+      if (!cena) { apFim('nao', 'Não passou.', ['Cena: caiu durante o teste e não voltou. Não passou.']); return; }
       var agora = performance.now(), dt = (agora - t0) / 1000, inf = cena.info();
       if (inf.morta || inf.perdida) m.caiu = true;
-      if (!toc || toc.prog !== 'motion' || !toc.tocando || document.hidden) {
-        apFim('interrompido', 'Teste interrompido.', ['O motion parou antes do fim do teste. Toque em "Testar de novo" e não toque na tela até o resultado aparecer.']);
+      /* uma pausa conta mesmo que o motion já tenha voltado a tocar: o tempo parado estragaria as medidas */
+      if (apRodando.pausou || !toc || toc.prog !== 'motion' || !toc.tocando || document.hidden) {
+        apFim('interrompido', 'Teste interrompido.', [AP_PAROU]);
         return;
       }
       m.iMax = Math.max(m.iMax, toc.i);
@@ -1786,6 +1791,10 @@
     }, T.passoMs) };
   }
   $('#ap-testar').addEventListener('click', testarAparelho);
+  /* com a aba oculta o navegador pode suspender o relógio do teste. Por isso a troca de aba encerra o teste na hora */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && apRodando) apFim('interrompido', 'Teste interrompido.', [AP_PAROU]);
+  });
   $('#ap-copia').addEventListener('click', function () {
     if (!apUltimo) return;
     var b = this, feito = function () { b.textContent = 'Resultado copiado'; };
