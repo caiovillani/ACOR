@@ -8,7 +8,7 @@ Como ler: cada ticket é uma pergunta cuja resposta é uma decisão, não uma pe
 
 Uma rota decidida para construir os 12 motores, entregue como pedido de especificação (`/to-spec`) do **primeiro corte**: o esqueleto mínimo que leva os pilotos A e B do registro do processo (M2) até a entrega na pasta de rede (M9). As decisões de M10 a M12 ficam mapeadas, sem travar o primeiro corte.
 
-Proposta de 02/12/2026, a confirmar pelo coordenador no ticket [Confirmar o destino e o marco do mapa](issues/01-destino-e-marco.md).
+Confirmado pelo coordenador em 02/12/2026, no cartão de decisão do tópico. Continuam abertos no ticket [Confirmar o destino e o marco do mapa](issues/01-destino-e-marco.md) o prazo (P10) e os usuários (P5).
 
 ## Notes
 
@@ -27,6 +27,8 @@ Proposta de 02/12/2026, a confirmar pelo coordenador no ticket [Confirmar o dest
 - [Levantar o fluxo de dispensa e inexigibilidade](issues/08-fluxo-dispensa-inexigibilidade.md): a Resolução 07 não dá etapas para a contratação direta; o M4 segue Lei 14.133, arts. 72, 74 e 75, e os checklists; seis lacunas foram para a consulta à Gerência e o acervo.
 - [Levantar como o M5 lê o PCA e a LOA](issues/09-leitura-do-pca.md): fonte canônica são as duas planilhas seladas do brain-planejamento; identificador é exercício mais ID, que muda entre exercícios; o M5 guarda ponteiro e hash, sem copiar linha.
 - [Avaliar o legado de preços para o M6](issues/10-legado-de-precos.md): adaptar a estatística da cesta e o cliente PNCP do nucleo-gestor; descartar como código os clientes do Extrema; não há cliente de Compras.gov.
+
+- Destino do mapa confirmado pelo coordenador em 02/12/2026: o primeiro corte leva os pilotos A e B do M2 ao M9; M10 a M12 ficam mapeados, sem travar. O ticket 01 segue aberto para P10 e P5.
 
 Decisões anteriores ao mapa, que ele não reabre:
 
@@ -59,3 +61,4 @@ Decisões anteriores ao mapa, que ele não reabre:
 - 02/12/2026, auditoria W1 ([registro da auditoria](auditoria-2026-12-02.md)): nota com os dois desvios do método (W1-04).
 - 02/12/2026, auditoria W1 ([registro da auditoria](auditoria-2026-12-02.md)): "Outros usuários (P5)" saiu da névoa, porque já é pergunta do ticket 01, e a linha em branco extra foi removida (W1-05, W1-06).
 - 02/12/2026, auditoria W1 ([registro da auditoria](auditoria-2026-12-02.md)): linha da fronteira acrescentada: o 12 ficou livre quando o 08 foi resolvido (W1-13).
+- 02/12/2026: destino confirmado pelo coordenador; seção Destination e Decisions so far atualizadas.
