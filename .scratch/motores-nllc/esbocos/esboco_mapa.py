@@ -17,7 +17,7 @@ COR = {  # preenchimento, borda, texto do rótulo
 CURTO = {
     1: "Confirmar destino e marco",
     2: "Perguntas da fundação",
-    3: "Nomes M5/M6, condutor M10",
+    3: "Nomes M5/M6 e condutor",
     4: "Como os motores rodam",
     5: "Unir histórico do ACOR",
     6: "Moldes dos Anexos e normas",
@@ -41,7 +41,7 @@ POS = {
     14: (1230, 470),
 }
 BUS = 1190
-RESOLVIDOS = {8, 9, 10}
+RESOLVIDOS = {3, 8, 9, 10}
 LIVRES = [n for n in sorted(T) if n not in RESOLVIDOS and all(b in RESOLVIDOS for b in T[n]["bloq"])]
 JUNTA = 810
 out = []
@@ -58,7 +58,7 @@ a(f'<text x="40" y="82" font-size="15" fill="#4A5568">14 decisões. A seta vai d
 
 # Faixas da fronteira
 a('<rect x="40" y="108" width="350" height="766" rx="14" fill="none" stroke="#1A202C" stroke-width="2" stroke-dasharray="2 0"/>')
-a('<text x="56" y="132" font-size="14" font-weight="700" fill="#1A202C">SEM BLOQUEIO: 7 abertos, 3 resolvidos</text>')
+a('<text x="56" y="132" font-size="14" font-weight="700" fill="#1A202C">SEM BLOQUEIO: 6 abertos, 4 resolvidos</text>')
 for y, txt in [(144, "Com o Caio, em conversa"), (506, "Tarefas do Caio"), (676, "Agente sozinho, na nuvem")]:
     pass
 faixas = [(156, "com o Caio, em conversa"), (508, "tarefas do Caio"), (666, "agente sozinho, na nuvem")]

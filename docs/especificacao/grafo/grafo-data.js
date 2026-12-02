@@ -1,8 +1,8 @@
 /* Modelo do grafo do sistema novo de compras da CMSMRI.
    Fontes: documento central (seções 9, 12.5 e 13), ADR-0001, especificação da fundação e macrofluxo
    (PR nº 3 do ACOR), Resolução SMS nº 07/2026 (transcrição por OCR). Proposta de 30/11/2026.
-   Nenhum motor foi construído. Versão 4 do modelo: versão 3, de 30/11/2026, mais as regras do movimento contínuo
-   da visão em motion, de 01/12/2026.
+   Nenhum motor foi construído. Versão 5 do modelo, de 02/12/2026: versão 4, de 01/12/2026, mais o nome do M5,
+   a regra de qual condutor chama o M10 e os limites do teste em aparelho.
    O arquivo confere.js compara este modelo com a especificação e com o macrofluxo. */
 var GRAFO = (function () {
   var Y = { N: -6, F: -2, M: 2, O: 6 };
@@ -16,6 +16,7 @@ var GRAFO = (function () {
     D9: 'Documento central, seção 9',
     ESP: 'Especificação da fundação (PR nº 3 do ACOR)',
     MAC: 'Macrofluxo (PR nº 3 do ACOR)',
+    MAC7: 'Macrofluxo, seção 7 (decisão de 02/12/2026)',
     R07: 'Resolução 07, art. 4º, lida na transcrição por OCR',
     ADR: 'ADR-0001 (PR nº 3 do ACOR)'
   };
@@ -102,20 +103,20 @@ var GRAFO = (function () {
 
   /* Fase preparatória */
   N('M4', 'prep', 'M4 · Triagem de trilha e rito', -14, Y.M, 0, 'Decide a trilha (serviço e bem permanente, consumo ou credenciamento) e o rito (licitação, dispensa ou inexigibilidade). Gera a lista de documentos exigidos.', 'Resolução 07, arts. 4º, 5º e 8º; Lei 14.133, arts. 74, 75 e 79', 'M4');
-  N('M5', 'prep', 'M5 · Planejamento', -11.5, Y.M, 0, 'Confere a demanda contra PMS, PAS, LOA e PCA. Se ela não está no plano, exige a justificativa e marca a aprovação do Prefeito. Registra emenda parlamentar.', 'Resolução 07, art. 4º, a', 'M5');
+  N('M5', 'prep', 'M5 · Lastro de planejamento', -11.5, Y.M, 0, 'Confere a demanda contra PMS, PAS, LOA e PCA. Se ela não está no plano, exige a justificativa e marca a aprovação do Prefeito. Registra emenda parlamentar.', 'Resolução 07, art. 4º, a', 'M5');
   N('M6', 'prep', 'M6 · Preços', -9, Y.M, 0, 'Busca preços, gera o pedido de orçamento padrão, monta a cesta e calcula o preço de referência pela metodologia registrada. No credenciamento, usa a Tabela Municipal.', 'Resolução 07, arts. 4º, III, f, e 9º a 13', 'M6');
   N('M7', 'prep', 'M7 · Peças', -6.5, Y.M, 0, 'Gera Memorando, DFD, ETP, Mapa de Risco, TR e a minuta do Parecer do Ordenador, nos modelos dos Anexos, em Word.', 'Resolução 07, Anexos 1 a 7', 'M7');
   N('M8', 'prep', 'M8 · Conformidade', -4, Y.M, 0, 'Confere cada peça contra as regras do M1, a coerência entre peças, a linguagem e a LGPD. Classifica os achados por gravidade e bloqueia a entrega com erro grave. Também é usado depois do protocolo.', 'Resolução 07; Lei 14.133; LGPD', 'M8');
   N('M9', 'prep', 'M9 · Entrega e protocolo', -1.5, Y.M, 0, 'Monta o pacote: pasta em Word para a pasta de rede, lista para impressão, mapa de assinaturas e registro do que foi entregue.', 'Resolução 07, art. 4º, b', 'M9');
 
   /* Depois do protocolo */
-  N('M10', 'pos', 'M10 · Acompanhamento', 9.8, Y.M, 0, 'Registra o status semanal no Ibtech e no AMM Licita, compara com os prazos do M3 e gera alertas.', 'Resolução 07, art. 4º, k', 'M10');
+  N('M10', 'pos', 'M10 · Acompanhamento', 9.8, Y.M, 0, 'Registra o status semanal no Ibtech e no AMM Licita, compara com os prazos do M3 e gera alertas. O condutor da fase preparatória chama o M10 do protocolo até a publicação do edital. Depois, quem chama é o condutor da fase externa.', 'Resolução 07, art. 4º, k', 'M10');
   N('M11', 'pos', 'M11 · Apoio à fase externa', 11.9, Y.M, 0, 'Prepara as respostas técnicas a esclarecimentos e impugnações, o parecer de conformidade das propostas e a análise de atestados.', 'Lei 14.133, arts. 17, 59, 67, 164 e 165', 'M11');
   N('M12', 'pos', 'M12 · Execução contratual', 14.3, Y.M, 0, 'Controla vigência, gestor e fiscais, medições, ateste, IMR, aditivos, reajuste, sanções e encerramento. No credenciamento, controla o cadastro e a distribuição da demanda.', 'Lei 14.133, arts. 79 e 89 a 163', 'M12');
 
   /* Condutores */
-  N('c_prep', 'cond', 'Condutor da fase preparatória', -7.8, Y.M + 1.7, -3.2, 'Agente que conversa com a pessoa, chama os motores na ordem certa e pede decisão humana quando a regra exige.', '', 'Condutor');
-  N('c_ext', 'cond', 'Condutor da fase externa', 11.9, Y.M + 1.7, -3.2, 'Agente que conduz o apoio técnico durante a fase externa.', '', 'Condutor');
+  N('c_prep', 'cond', 'Condutor da fase preparatória', -7.8, Y.M + 1.7, -3.2, 'Agente que conversa com a pessoa, chama os motores na ordem certa e pede decisão humana quando a regra exige. Também chama o M10, do protocolo até a publicação do edital.', '', 'Condutor');
+  N('c_ext', 'cond', 'Condutor da fase externa', 11.9, Y.M + 1.7, -3.2, 'Agente que conduz o apoio técnico durante a fase externa. Depois da publicação do edital, também chama o M10.', '', 'Condutor');
   N('c_exec', 'cond', 'Condutor da execução', 14.3, Y.M + 1.7, -3.2, 'Agente que conduz o controle do contrato.', '', 'Condutor');
 
   /* Peças */
@@ -251,6 +252,8 @@ var GRAFO = (function () {
   varios(['c_prep'], ['M4', 'M5', 'M6', 'M7', 'M8', 'M9'], 'conduz', 'D13');
   E('c_ext', 'M11', 'conduz', 'D13');
   E('c_exec', 'M12', 'conduz', 'D13');
+  /* O M10 atravessa duas fases. Cada condutor o chama na sua fase (macrofluxo, seção 7). */
+  E('c_prep', 'M10', 'conduz', 'MAC7'); E('c_ext', 'M10', 'conduz', 'MAC7');
   E('M10', 'E11', 'apoia', 'D13');
   E('M10', 'E10', 'acomp', 'MAC'); E('M10', 'fext', 'acomp', 'MAC');
   E('M6', 'E06', 'apoia', 'MAC');
@@ -302,8 +305,7 @@ var GRAFO = (function () {
     M4: 'O fluxo de dispensa e de inexigibilidade, do art. 5º da Resolução 07, ainda não está desenhado (macrofluxo, seção 5).',
     tabmun: 'Falta saber se existe tabela para terapia ocupacional e fonoaudiologia. A pergunta está no rascunho de consulta à Gerência (documento central, seção 12.5).',
     pilA: 'Faltam respostas do coordenador: lista final de especialidades, ano de abertura, pessoa física ou jurídica e quem distribui a demanda (documento central, seção 9).',
-    pilB: 'Faltam respostas do coordenador: se há profissional em vista e qual é o valor estimado. O rito depende disso (documento central, seção 9).',
-    M10: 'As fontes não dizem qual dos três condutores chama o M10 (observação da auditoria do grafo).'
+    pilB: 'Faltam respostas do coordenador: se há profissional em vista e qual é o valor estimado. O rito depende disso (documento central, seção 9).'
   };
   nos.forEach(function (n) { n.aberto = ABERTO[n.id] || ''; });
   Object.keys(ABERTO).forEach(function (k) { if (!nos.some(function (n) { return n.id === k; })) throw new Error('ABERTO sem item: ' + k); });
@@ -340,6 +342,12 @@ var GRAFO = (function () {
     velocidades: [1, 1.5, 0.75],
     energia: { ocioMs: 20000, repousoMs: 180000, quadrosOcioso: 30 }
   };
+  /* Teste neste aparelho (botão no fim da legenda). O teste abre o motion e mede por 'seg' segundos.
+     Passa se a cena desenha pelo menos qpsMin quadros por segundo, se os pontos de 'pontos' andam mais de
+     pxPorSeg na tela em pelo menos movMin por cento do tempo, se o motion sai do primeiro quadro, se os
+     controles cabem na tela e se a cena não cai. Os limites foram escolhidos por quem escreveu o teste.
+     Eles não vêm de medição em aparelho real. */
+  var TESTE = { seg: 20, passoMs: 200, qpsMin: 20, movMin: 80, pxPorSeg: 2, pontos: ['M1', 'M6', 'M12', 'E01', 'E10'] };
   var MOTION = [
     { cap: 'abre', titulo: 'Quatro camadas', cam: { t: -0.36, f: 1.2, zoom: 0.92 },
       txt: 'Este é o desenho do sistema novo de compras da CMSMRI. São quatro camadas: normas, fundação, motores e processo oficial. É a proposta de 30/11/2026. Nada foi construído ainda.' },
@@ -422,8 +430,8 @@ var GRAFO = (function () {
     'Como a pasta oficial do ACOR no laptop, a que fica dentro de Nucleo-Gestor, se une a este repositório (especificação, pergunta 1).'
   ];
   var FONTES_GERAIS = 'Documento central (seções 9, 12.5 e 13), ADR-0001, especificação da fundação e macrofluxo (PR nº 3 do ACOR) e Resolução SMS nº 07/2026, lida na transcrição por OCR. Em divergência, o PDF da norma prevalece.';
-  var VERSAO = 'Versão 4, de 01/12/2026, com movimento contínuo na visão em motion';
+  var VERSAO = 'Versão 5, de 02/12/2026, com os nomes dos motores fixados e o teste do motion em aparelho';
 
-  return { PRAZOS: PRAZOS, TRILHAS: TRILHAS, NAO_MOSTRA: NAO_MOSTRA, FONTES_GERAIS: FONTES_GERAIS, VERSAO: VERSAO, nos: nos, arestas: arestas, GRUPOS: GRUPOS, FAMILIAS: FAMILIAS, REL: REL, CAMADAS: CAMADAS, FONTES: FONTES, ROTEIRO: ROTEIRO, MOTION: MOTION, CAPITULOS: CAPITULOS, TEMPO: TEMPO, MOVIMENTO: MOVIMENTO, Y: Y };
+  return { PRAZOS: PRAZOS, TRILHAS: TRILHAS, NAO_MOSTRA: NAO_MOSTRA, FONTES_GERAIS: FONTES_GERAIS, VERSAO: VERSAO, nos: nos, arestas: arestas, GRUPOS: GRUPOS, FAMILIAS: FAMILIAS, REL: REL, CAMADAS: CAMADAS, FONTES: FONTES, ROTEIRO: ROTEIRO, MOTION: MOTION, CAPITULOS: CAPITULOS, TEMPO: TEMPO, MOVIMENTO: MOVIMENTO, TESTE: TESTE, Y: Y };
 })();
 if (typeof module !== 'undefined') { module.exports = GRAFO; }

@@ -1,6 +1,6 @@
 # Macrofluxo das compras da CMSMRI
 
-Situação: proposta para revisão, de 30/11/2026.
+Situação: proposta para revisão, de 30/11/2026. Em 02/12/2026 entraram os nomes dos motores (seção 6) e a regra dos condutores (seção 7).
 
 Este desenho mostra o ciclo inteiro de uma contratação da CMSMRI e onde cada motor entra. A fundação (M1 a M3) está em [fundacao-m1-m3.md](fundacao-m1-m3.md). Os termos estão em [CONTEXT.md](../../CONTEXT.md). O mesmo ciclo está desenhado em três dimensões, com as normas e a fundação, em [grafo/](grafo/README.md).
 
@@ -17,7 +17,7 @@ flowchart TD
     subgraph REQ["Fase preparatória na área requisitante: CMSMRI"]
         B1["M4 Triagem: trilha e rito"]
         B2["M5 Lastro de planejamento"]
-        B3["M6 Estimativa de custos do ETP"]
+        B3["M6 Preços: estimativa de custos do ETP e pesquisa de preços"]
         B4["M7 Peças: Memorando, DFD, ETP, Mapa de Risco e TR"]
         B5{"M8 Conformidade: há erro grave?"}
         B6["Aprovação e assinatura da Coordenação"]
@@ -98,3 +98,43 @@ flowchart TD
 - O detalhe de cada etapa do art. 4º, com os prazos. Está na seção 6.3 da especificação da fundação.
 - O ramo de dispensa e inexigibilidade.
 - Os passos internos da fase externa, que são da Gerência.
+
+## 6. Nomes dos motores
+
+Cada motor tem um nome só, usado em todos os documentos. As caixas do desenho resumem a função de cada motor. Quando a caixa e a tabela diferem, vale a tabela.
+
+| Motor | Nome |
+| --- | --- |
+| M1 | Base normativa |
+| M2 | Registro do processo |
+| M3 | Fluxo e prazos |
+| M4 | Triagem de trilha e rito |
+| M5 | Lastro de planejamento |
+| M6 | Preços |
+| M7 | Peças |
+| M8 | Conformidade |
+| M9 | Entrega e protocolo |
+| M10 | Acompanhamento |
+| M11 | Apoio à fase externa |
+| M12 | Execução contratual |
+
+- **M5.** O nome diz o que o motor confere: o lastro de planejamento da demanda (ver o termo no [CONTEXT.md](../../CONTEXT.md)). "Planejamento", sozinho, é o nome da fase anterior.
+- **M6.** O nome cobre as duas tarefas do motor: a estimativa de custos do ETP e a pesquisa de preços (seção 3).
+
+Decisão de 02/12/2026. O coordenador mandou resolver o ponto, e foi aplicada a opção recomendada na proposta (ticket 03 do mapa dos motores).
+
+## 7. Qual condutor chama cada motor
+
+Há um condutor por fase (ver o termo no [CONTEXT.md](../../CONTEXT.md)).
+
+| Condutor | Motores que chama |
+| --- | --- |
+| Condutor da fase preparatória | M4, M5, M6, M7, M8 e M9. Também o M10, do protocolo até a publicação do edital |
+| Condutor da fase externa | M11. Também o M10, depois da publicação do edital |
+| Condutor da execução | M12 |
+
+- **M10.** O acompanhamento atravessa duas fases. Por isso o M10 tem dois condutores, um de cada vez: o condutor da fase em que o processo está. O histórico do acompanhamento fica no M2. A troca de condutor não perde nada.
+- **Dispensa e inexigibilidade.** Esse ramo ainda não está desenhado (seção 3). Nele, o marco da troca entra com a especificação do M4.
+- **Fundação.** M1, M2 e M3 não entram na tabela. Os outros motores os usam (seção 2, item 6).
+
+Decisão de 02/12/2026. O coordenador mandou resolver o ponto, e foi aplicada a opção recomendada na proposta (ticket 03 do mapa dos motores).

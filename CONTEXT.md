@@ -23,7 +23,7 @@ Uma parte do sistema com uma função única e uma entrada e uma saída definida
 _Evitar_: "ferramenta", "skill" ou "agente" como sinônimos. Uma skill ou um agente pode conduzir motores, mas não é um motor.
 
 **condutor**:
-O agente que conversa com a pessoa, chama os motores na ordem certa e pede decisão humana quando a regra exige. Há um por fase.
+O agente que conversa com a pessoa, chama os motores na ordem certa e pede decisão humana quando a regra exige. Há um por fase. Um motor que atravessa duas fases, como o M10, é chamado pelo condutor da fase em que o processo está (macrofluxo, seção 7).
 _Evitar_: confundir com motor. O condutor não guarda regra nem dado.
 
 **regra**:
@@ -70,7 +70,14 @@ A equipe do setor de compras da Saúde que recebe o processo, confere as peças,
 _Evitar_: confundir com a Gerência de Compras e Licitações, que é da Prefeitura e conduz a fase externa.
 
 **lastro de planejamento**:
-A previsão da demanda nos instrumentos de planejamento: PMS, PAS, LOA e PCA. Sem lastro, o processo exige justificativa e aprovação do Prefeito.
+A previsão da demanda nos instrumentos de planejamento: PMS, PAS, LOA e PCA. Sem lastro, o processo exige justificativa e aprovação do Prefeito. O M5 confere o lastro.
+
+**estimativa de custos**:
+O valor estimado que a área requisitante põe no ETP (Resolução 07, art. 9º).
+_Evitar_: usar como sinônimo de pesquisa de preços.
+
+**pesquisa de preços**:
+A busca de preços, a cesta e o cálculo do preço de referência da cotação. É do Núcleo temático (Resolução 07, art. 4º). A CMSMRI faz essa pesquisa quando o Núcleo está sobrecarregado. O M6 cobre a estimativa de custos e a pesquisa de preços.
 
 **PCA**:
 Plano de Contratações Anual (Lei 14.133, art. 12, VII). Mora no brain-planejamento.

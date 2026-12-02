@@ -179,6 +179,41 @@ linRot.forEach(l => {
   if (no) confere(igual((c[2].match(/M\d+/g) || []).sort(), destinos(no, 'ciclo')), 'rotina ' + c[1] + ': motores no modelo (' + destinos(no, 'ciclo') + ') diferem do macrofluxo (' + c[2] + ')');
 });
 
+/* 9b. Nomes dos motores, contra a tabela da seção 6 do macrofluxo */
+const sec6 = mac.slice(mac.indexOf('## 6. Nomes dos motores'), mac.indexOf('## 7.'));
+const linNomes = sec6.split('\n').filter(l => /^\| M\d+ /.test(l));
+const motores = G.nos.filter(n => /^M\d+$/.test(n.id));
+confere(linNomes.length === 12 && motores.length === 12, 'esperava 12 motores na seção 6 do macrofluxo e no modelo, li ' + linNomes.length + ' e ' + motores.length);
+linNomes.forEach(l => {
+  const c = l.split('|').map(s => s.trim());
+  const n = G.nos.find(x => x.id === c[1]);
+  confere(!!n && n.rot === c[1] + ' · ' + c[2], 'motor ' + c[1] + ': o nome no modelo (' + (n ? n.rot : 'não existe') + ') difere do macrofluxo (' + c[2] + ')');
+});
+/* cada caixa de motor no desenho começa pelo código do motor que ela representa */
+if (bloco) (bloco[1].match(/"M\d+ [^"]*"/g) || []).forEach(t => {
+  const id = t.slice(1, t.indexOf(' '));
+  confere(motores.some(n => n.id === id), 'caixa do macrofluxo com motor que não está no modelo: ' + t);
+});
+
+/* 9c. Qual condutor chama cada motor, contra a tabela da seção 7 do macrofluxo */
+const sec7 = mac.slice(mac.indexOf('## 7. Qual condutor chama cada motor'));
+const linCond = sec7.split('\n').filter(l => /^\| Condutor d/.test(l));
+const condutores = G.nos.filter(n => n.g === 'cond');
+confere(linCond.length === condutores.length, 'condutores: o macrofluxo tem ' + linCond.length + ' e o modelo tem ' + condutores.length);
+linCond.forEach(l => {
+  const c = l.split('|').map(s => s.trim());
+  const n = condutores.find(x => x.rot === c[1]);
+  confere(!!n, 'condutor do macrofluxo sem item no modelo: ' + c[1]);
+  if (n) confere(igual((c[2].match(/M\d+/g) || []).sort(), destinos(n.id, 'conduz')), c[1] + ': motores no modelo (' + destinos(n.id, 'conduz') + ') diferem do macrofluxo (' + c[2] + ')');
+});
+const conduzidos = G.arestas.filter(e => e.rel === 'conduz').map(e => e.b);
+motores.forEach(n => confere(/^M[123]$/.test(n.id) || conduzidos.includes(n.id), 'motor ' + n.id + ' sem condutor'));
+confere(igual(origens('M10', 'conduz'), ['c_ext', 'c_prep']), 'o M10 deve ser chamado pelo condutor da fase preparatória e pelo condutor da fase externa');
+confere(/M10, do protocolo até a publicação do edital/.test(sec7) && /M10, depois da publicação do edital/.test(sec7), 'o macrofluxo deixou de dizer quando cada condutor chama o M10');
+const descM10 = (G.nos.find(n => n.id === 'M10') || {}).desc || '';
+confere(/condutor da fase preparatória chama o M10 do protocolo até a publicação do edital/.test(descM10) && /condutor da fase externa/.test(descM10), 'a descrição do M10 deixou de dizer qual condutor o chama');
+confere(!abertos.some(n => n.id === 'M10'), 'o M10 ainda tem pergunta em aberto sobre o condutor');
+
 /* 10. Forma e dado pessoal nos textos que a página mostra */
 const textos = [];
 G.nos.forEach(n => textos.push(n.rot, n.desc, n.base, n.aberto, n.curto));
@@ -248,7 +283,7 @@ M.forEach((q, i) => {
   const perto = new Set([q.foco, ...(q.lig || []), ...(q.enq || []), ...(q.conj || [])].filter(Boolean));
   if (q.foco) vizinhos(q.foco).forEach(v => perto.add(v));
   (txt.match(/\b(M\d{1,2}|E\d{2})\b/g) || []).forEach(m => confere(perto.has(m), onde + 'a legenda cita ' + m + ', que não está no quadro nem ligado ao foco'));
-  const d = R.duracao(G, txt.replace('{abertos}', '13'));
+  const d = R.duracao(G, txt.replace('{abertos}', String(abertos.length)));
   confere(d >= G.TEMPO.min && d <= G.TEMPO.max, onde + 'tempo fora do limite');
   durs.push(d); durTotal += d;
 });

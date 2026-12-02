@@ -1686,10 +1686,120 @@
       viagemEm: function (u) { if (!trav) return false; voo = null; poseViagem(Math.max(0, Math.min(1, u))); cam.alvo.copy(pv.a); cam.r = pv.r; cam.teta = pv.t; cam.fi = pv.f; meta.alvo.copy(pv.a); meta.r = pv.r; meta.teta = pv.t; meta.fi = pv.f; sujo = true; return true; },
       movimento: function () { if (reduz) { voo = null; trav = null; cometaOff(); auto = false; } sujo = true; ultimoSinal = performance.now(); },
       projetar: function (id) { vProj.copy(P[id]).project(camera); return { x: (vProj.x * 0.5 + 0.5) * tela.w, y: (-vProj.y * 0.5 + 0.5) * tela.h, z: vProj.z }; },
-      trilha: rotulosTrilha, info: function () { return { morta: morta, perdida: perdida, razao: razao, modo: modo, voo: !!voo, cometa: !!com, viagem: !!(trav && toc && toc.tocando && !reduz), reduz: reduz, tipo: tipoRT === T.HalfFloatType ? 'half' : 'byte', render: renderer.info.render, cam: cam }; } };
+      trilha: rotulosTrilha, info: function () { return { morta: morta, perdida: perdida, razao: razao, quadros: quadros, modo: modo, voo: !!voo, cometa: !!com, viagem: !!(trav && toc && toc.tocando && !reduz), reduz: reduz, tipo: tipoRT === T.HalfFloatType ? 'half' : 'byte', render: renderer.info.render, cam: cam }; } };
   }
 
+  /* ---------- Teste neste aparelho ----------
+     Abre o motion, mede por G.TESTE.seg segundos e diz se passou. Os limites estão em G.TESTE.
+     Nada sai do aparelho: o resultado aparece no fim da legenda e pode ser copiado. */
+  var apRodando = null, apUltimo = null;
+  var AP_CTL = ['toc-ant', 'toc-play', 'toc-prox', 'toc-mov', 'toc-vel', 'toc-ficha', 'toc-sai'];
+  $('#ap-nota').textContent = 'O teste abre a visão em motion por ' + G.TESTE.seg + ' segundos e mede se ela roda bem neste aparelho. Nada sai do aparelho. Não toque na tela durante o teste.';
+  function apDoisDig(n) { return (n < 10 ? '0' : '') + n; }
+  function apAmbiente() {
+    return { w: window.innerWidth, h: window.innerHeight, dpr: Math.round((window.devicePixelRatio || 1) * 100) / 100,
+      toque: (navigator.maxTouchPoints || 0) > 0, menos: pedeMenos };
+  }
+  function apMostrar(r) {
+    var d = new Date(), amb = r.amb;
+    r.linhas.push('Aparelho: tela de ' + amb.w + ' por ' + amb.h + ', densidade ' + String(amb.dpr).replace('.', ',') + ', ' + (amb.toque ? 'com toque' : 'sem toque') + ', ' + (amb.menos ? 'com pedido de menos movimento' : 'sem pedido de menos movimento') + '.');
+    r.linhas.push('Feito em ' + apDoisDig(d.getDate()) + '/' + apDoisDig(d.getMonth() + 1) + '/' + d.getFullYear() + ', às ' + apDoisDig(d.getHours()) + 'h' + apDoisDig(d.getMinutes()) + ', na ' + G.VERSAO.split(',')[0].toLowerCase() + ' da página. O resultado fica só neste aparelho.');
+    r.texto = ['Teste do motion neste aparelho: ' + r.veredito].concat(r.linhas).join('\n');
+    apUltimo = r;
+    var caixa = $('#ap-res');
+    caixa.textContent = '';
+    caixa.appendChild(el('p', 'ap-v ' + (r.estado === 'passou' ? 'ok' : 'nao'), r.veredito));
+    r.linhas.forEach(function (t) { caixa.appendChild(el('p', '', t)); });
+    $('#ap-copia').hidden = false; $('#ap-copia').textContent = 'Copiar o resultado';
+    $('#ap-testar').disabled = false; $('#ap-testar').textContent = 'Testar de novo';
+    $('#ap-faixa').hidden = true;
+    /* o resultado fica no fim da legenda: abre o painel, se ele estiver fechado, e leva o foco até lá */
+    aba('leg');
+    if (estreito()) { $('#painel').classList.add('aberto'); $('#abre').setAttribute('aria-expanded', 'true'); $('#abre').textContent = 'Fechar'; }
+    caixa.scrollIntoView({ block: 'nearest' });
+    caixa.focus({ preventScroll: true });
+    $('#voz').textContent = 'Teste do motion: ' + r.veredito;
+  }
+  function apFim(estado, veredito, linhas, medidas) {
+    if (apRodando) { clearInterval(apRodando.timer); apRodando = null; }
+    sairTocador(true);
+    apMostrar({ estado: estado, veredito: veredito, linhas: linhas, medidas: medidas || {}, amb: apAmbiente() });
+  }
+  function testarAparelho() {
+    if (apRodando) return;
+    var T = G.TESTE;
+    $('#ap-testar').disabled = true; $('#ap-copia').hidden = true; $('#ap-res').textContent = '';
+    if (!cena || cena.info().morta) {
+      apFim('nao', 'Não passou.', ['Cena: este aparelho não abriu a cena em três dimensões. Por isso o motion não roda aqui.']);
+      return;
+    }
+    abrirTocador('motion');
+    var t0 = performance.now(), ant = null, q0 = cena.info().quadros;
+    var m = { amostras: 0, andou: 0, iMax: 0, caiu: false, fora: null, nCtl: 0, legenda: null, semMov: reduz };
+    var faixa = $('#ap-faixa');
+    faixa.hidden = false;
+    function pintarFaixa(falta) { faixa.textContent = 'Teste do motion: faltam ' + falta + ' s. Não toque na tela.'; }
+    pintarFaixa(T.seg);
+    apRodando = { timer: setInterval(function () {
+      var agora = performance.now(), dt = (agora - t0) / 1000, inf = cena.info();
+      if (inf.morta || inf.perdida) m.caiu = true;
+      if (!toc || toc.prog !== 'motion' || !toc.tocando || document.hidden) {
+        apFim('interrompido', 'Teste interrompido.', ['O motion parou antes do fim do teste. Toque em "Testar de novo" e não toque na tela até o resultado aparecer.']);
+        return;
+      }
+      m.iMax = Math.max(m.iMax, toc.i);
+      if (reduz) m.semMov = true;
+      var pts = T.pontos.map(function (id) { var p = cena.projetar(id); return [p.x, p.y]; });
+      if (ant) {
+        var soma = 0;
+        for (var j = 0; j < pts.length; j++) soma += Math.hypot(pts[j][0] - ant.pts[j][0], pts[j][1] - ant.pts[j][1]);
+        m.amostras++;
+        if (soma / pts.length / ((agora - ant.t) / 1000) > T.pxPorSeg) m.andou++;
+      }
+      ant = { t: agora, pts: pts };
+      /* depois de um segundo, com o tocador assentado, confere se os controles e a legenda cabem na tela */
+      if (m.fora === null && dt > 1) {
+        var w = window.innerWidth, h = window.innerHeight;
+        var cabe = function (e) { var r = e.getBoundingClientRect(); return r.width > 0 && r.left >= -1 && r.top >= -1 && r.right <= w + 1 && r.bottom <= h + 1; };
+        var vis = AP_CTL.map(function (id) { return document.getElementById(id); }).filter(function (e) { return e && !e.hidden && e.offsetParent !== null; });
+        m.nCtl = vis.length;
+        m.fora = vis.filter(function (e) { return !cabe(e); }).map(function (e) { return e.getAttribute('aria-label') || e.textContent.trim(); });
+        m.legenda = !!$('#toc-txt').textContent && cabe($('#toc-txt'));
+      }
+      pintarFaixa(Math.max(0, Math.ceil(T.seg - dt)));
+      if (dt < T.seg) return;
+      m.qps = Math.round((inf.quadros - q0) / dt);
+      m.mov = m.amostras ? Math.round(100 * m.andou / m.amostras) : 0;
+      m.resolucao = Math.round(inf.razao * 100);
+      var okQps = m.qps >= T.qpsMin, okMov = m.semMov || m.mov >= T.movMin, okAv = m.iMax >= 1;
+      var okCtl = m.fora !== null && m.fora.length === 0 && m.legenda, okCena = !m.caiu;
+      var L = [];
+      L.push('Fluidez: ' + m.qps + ' quadros por segundo. O mínimo é ' + T.qpsMin + '.' + (okQps ? '' : ' Não passou.'));
+      L.push(m.semMov ? 'Movimento: está desligado' + (pedeMenos && !escolheuMov ? ', porque o aparelho pede menos movimento' : '') + '. O teste conferiu a troca de quadros por corte.'
+        : 'Movimento: a cena andou em ' + m.mov + '% do tempo. O mínimo é ' + T.movMin + '%.' + (okMov ? '' : ' Não passou.'));
+      L.push(okAv ? 'Avanço: o motion foi do quadro 1 ao quadro ' + (m.iMax + 1) + '.' : 'Avanço: o motion não saiu do primeiro quadro. Não passou.');
+      L.push(okCtl ? 'Controles: os ' + m.nCtl + ' botões e a legenda couberam na tela.'
+        : 'Controles: ' + (m.fora && m.fora.length ? 'ficaram fora da tela: ' + m.fora.join('; ') + '.' : 'a legenda do quadro não coube na tela.') + ' Não passou.');
+      L.push(okCena ? 'Cena: não caiu durante o teste.' : 'Cena: caiu durante o teste. Não passou.');
+      var ok = okQps && okMov && okAv && okCtl && okCena;
+      apFim(ok ? 'passou' : 'nao', ok ? 'Passou.' : 'Não passou.', L, m);
+    }, T.passoMs) };
+  }
+  $('#ap-testar').addEventListener('click', testarAparelho);
+  $('#ap-copia').addEventListener('click', function () {
+    if (!apUltimo) return;
+    var b = this, feito = function () { b.textContent = 'Resultado copiado'; };
+    var marcar = function () {
+      var s = window.getSelection(), r = document.createRange();
+      r.selectNodeContents($('#ap-res')); s.removeAllRanges(); s.addRange(r);
+      b.textContent = 'Resultado marcado. Copie pelo aparelho';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(apUltimo.texto).then(feito, marcar);
+    else marcar();
+  });
+
   window.__grafo = { selecionar: selecionar, limpar: limpar, cena: function () { return cena; },
+    teste: { rodar: testarAparelho, rodando: function () { return !!apRodando; }, ultimo: function () { return apUltimo; } },
     toc: { abrir: abrirTocador, sair: sairTocador, ir: irPara, tique: tique, tocar: tocar, pausar: pausar, movimento: definirMovimento,
       estado: function () { return toc ? { prog: toc.prog, i: toc.i, n: toc.q.length, t: toc.t, dur: toc.q[toc.i].dur, tocando: toc.tocando, fim: toc.fim, vel: toc.vel, mov: !reduz, pausaAuto: toc.pausaAuto, foco: toc.q[toc.i].foco, lig: toc.q[toc.i].lig, enq: toc.q[toc.i].enq, conj: toc.q[toc.i].conj ? Object.keys(toc.q[toc.i].conj) : null } : null; } } };
 })();
