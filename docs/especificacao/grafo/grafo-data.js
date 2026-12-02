@@ -1,7 +1,8 @@
 /* Modelo do grafo do sistema novo de compras da CMSMRI.
    Fontes: documento central (seções 9, 12.5 e 13), ADR-0001, especificação da fundação e macrofluxo
    (PR nº 3 do ACOR), Resolução SMS nº 07/2026 (transcrição por OCR). Proposta de 30/11/2026.
-   Nenhum motor foi construído. Versão 3 do modelo: versão 2, da auditoria de 30/11/2026, mais o roteiro da visão em motion.
+   Nenhum motor foi construído. Versão 4 do modelo: versão 3, de 30/11/2026, mais as regras do movimento contínuo
+   da visão em motion, de 01/12/2026.
    O arquivo confere.js compara este modelo com a especificação e com o macrofluxo. */
 var GRAFO = (function () {
   var Y = { N: -6, F: -2, M: 2, O: 6 };
@@ -63,6 +64,7 @@ var GRAFO = (function () {
     acomp: { txt: 'acompanha', fam: 'producao', cor: '--c-pos' },
     controla: { txt: 'controla', fam: 'producao', cor: '--c-pos' },
     age: { txt: 'age em', fam: 'atores', cor: '--c-ator' },
+    cobre: { txt: 'age, quando o Núcleo está sobrecarregado, em', fam: 'atores', cor: '--c-ator' },
     pede: { txt: 'marca a aprovação de', fam: 'atores', cor: '--c-ator' },
     usa: { txt: 'usa', fam: 'atores', cor: '--c-ext' },
     testa: { txt: 'testa', fam: 'apoio', cor: '--c-pil' },
@@ -252,7 +254,7 @@ var GRAFO = (function () {
   E('M10', 'E11', 'apoia', 'D13');
   E('M10', 'E10', 'acomp', 'MAC'); E('M10', 'fext', 'acomp', 'MAC');
   E('M6', 'E06', 'apoia', 'MAC');
-  E('req', 'E06', 'apoia', 'ESP');
+  E('req', 'E06', 'cobre', 'ESP'); /* especificação, seção 6.5: a CMSMRI faz a pesquisa de preços quando o Núcleo está sobrecarregado */
   E('M11', 'fext', 'apoia', 'D13');
   E('M12', 'contrato', 'controla', 'D13');
 

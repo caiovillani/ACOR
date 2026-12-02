@@ -35,6 +35,9 @@ G.arestas.forEach(e => {
   confere(!vistos.has(k), 'ligação repetida: ' + k); vistos.add(k);
 });
 Object.keys(G.REL).forEach(r => confere(!!G.FAMILIAS[G.REL[r].fam], 'relação ' + r + ' sem família'));
+/* cada relação precisa do texto de chegada que a ficha mostra em "O que chega a este item" */
+const entra = (fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8').match(/var ENTRA = \{([\s\S]*?)\};/) || [])[1] || '';
+Object.keys(G.REL).forEach(r => confere(new RegExp('\\b' + r + ": '").test(entra), 'relação ' + r + ' sem o texto de chegada (ENTRA) em app.js'));
 G.ROTEIRO.forEach(id => confere(ids.has(id), 'roteiro com item inexistente: ' + id));
 const ligados = new Set(); G.arestas.forEach(e => { ligados.add(e.a); ligados.add(e.b); });
 G.nos.forEach(n => confere(ligados.has(n.id), 'item sem nenhuma ligação: ' + n.id));
@@ -113,7 +116,7 @@ confere(tem('M3', 'M1', 'regra') && tem('M2', 'M1', 'regra'), 'M2 e M3 devem ler
 
 /* 6. O que a CMSMRI controla, contra a seção 6.5 */
 confere(/A CMSMRI age em E01, nas correções depois de uma devolução, na pesquisa de preços da E06 quando o Núcleo está sobrecarregado \(informação do coordenador, de 28\/11\/2026; ver o macrofluxo, seção 3\), e no acompanhamento da E11/.test(esp), 'a seção 6.5 mudou de texto');
-confere(tem('req', 'E01', 'age') && tem('req', 'E06', 'apoia') && tem('req', 'E11', 'age'), 'faltam ligações da área requisitante com E01, E06 ou E11');
+confere(tem('req', 'E01', 'age') && tem('req', 'E06', 'cobre') && tem('req', 'E11', 'age'), 'faltam ligações da área requisitante com E01, E06 ou E11');
 
 /* 7. Perguntas em aberto, contra a seção 8 */
 const sec8 = esp.slice(esp.indexOf('## 8. Perguntas em aberto'), esp.indexOf('## 9.'));
