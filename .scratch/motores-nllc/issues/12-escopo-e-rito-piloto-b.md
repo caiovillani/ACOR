@@ -34,7 +34,7 @@ Verificado em 02/12/2026, a pedido do coordenador, na pasta `PROJ-03-supervisao-
 - Fato: o P3 não inclui o futuro CAPS IJ. As demandas 24 do PCA 2026.2 e 55 do PCA 2027, com o mesmo texto, incluem. A de 2026 está como "Não iniciado".
 - Inferência: o CAPS IJ ainda não tem sede, porque o PCA 2027 marca o mobiliário dele como pendente da sede.
 - Fato: o P3 traz uma faixa preliminar de valor, sem pesquisa de preços. Ela não entra neste repositório, que é público.
-- Inferência: o piloto B retoma um planejamento parado, e não reabre um processo administrativo. O desenho do P3 só pode ser reaproveitado depois das respostas aos itens 4 e 5. Os dois foram respondidos em 02/12/2026: vale o desenho de 02/05/2026, com dois lotes de 4 horas por mês cada e sem o CAPS IJ.
+- Inferência: o piloto B retoma um planejamento parado, e não reabre um processo administrativo. O desenho do P3 só pode ser reaproveitado depois das respostas aos itens 4 e 5. Os dois foram respondidos em 02/12/2026: vale o desenho de 02/05/2026, com dois lotes e sem o CAPS IJ. As 4 horas por mês de cada lote deixaram de ser premissa: em 02/12/2026, o coordenador decidiu que o total de horas por equipe sai do Estudo Técnico Preliminar (ETP).
 - Limite: os normativos e as bases vinculadas da pasta não foram lidos. A pasta do laptop também não. A minuta da consulta à Procuradoria foi lida em 02/12/2026, depois da primeira versão desta seção.
 
 ## Insumo: verificação dos itens 1 a 3, em 02/12/2026
@@ -58,3 +58,4 @@ Pedida pelo coordenador. Detalhe no documento central, seção 9.
 - 02/12/2026, decisões do coordenador nos cartões de decisão: itens 4 (CAPS IJ fora agora) e 5 (dois lotes) respondidos. Seguem abertos os itens 1 a 3.
 - 02/12/2026, verificação pedida pelo coordenador: seção "Insumo: verificação dos itens 1 a 3" acrescentada; o item 3 ganhou a pergunta sobre a supervisão da demanda 65.
 - 02/12/2026, resposta do coordenador ao item 3: a supervisão da demanda 65 cobre só o neurodesenvolvimento. Seguem abertos os itens 1 e 2.
+- 02/12/2026, decisão do coordenador: o total de horas por equipe será decidido no ETP; a seção "Insumo" deixou de tratar as 4 horas por mês como premissa.
