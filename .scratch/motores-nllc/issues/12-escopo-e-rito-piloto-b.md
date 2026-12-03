@@ -13,8 +13,8 @@ Qual rito a supervisão clínico-institucional segue?
 1. Há profissional de notória especialização em vista? A inexigibilidade (art. 74, III) pede duas provas: o serviço cabe numa das alíneas "a" a "h", e a notória especialização (§ 3º).
 2. Qual é o valor estimado? A demanda 55 do PCA 2027 não tem valor.
 3. As demandas 55 e 65 do PCA 2027 são objetos da mesma natureza? Se forem, os valores somam para o limite da dispensa (art. 75, § 1º).
-4. O futuro CAPS IJ entra agora? As demandas 24 do PCA 2026.2 e 55 do PCA 2027 o incluem. O Memorando nº 005/2026 e o planejamento do processo P3 tratam só do CAPS I e do Centro de Saúde Mental.
-5. Um profissional supervisor para acompanhar as duas equipes, como no Memorando nº 005/2026, ou dois lotes separados, um por equipe, como na decisão preliminar do planejamento do processo P3, de 02/05/2026?
+4. O futuro CAPS IJ entra agora? As demandas 24 do PCA 2026.2 e 55 do PCA 2027 o incluem. O Memorando nº 005/2026 e o planejamento do processo P3 tratam só do CAPS I e do Centro de Saúde Mental. **Resposta do coordenador, em 02/12/2026: fora agora.** O CAPS IJ ganha supervisão própria quando abrir.
+5. Um profissional supervisor para acompanhar as duas equipes, como no Memorando nº 005/2026, ou dois lotes separados, um por equipe, como na decisão preliminar do planejamento do processo P3, de 02/05/2026? **Resposta do coordenador, em 02/12/2026: dois lotes**, um supervisor para o CAPS I e outro para o Centro de Saúde Mental, como em 02/05/2026.
 
 O ano do PCA saiu desta lista em 02/12/2026, porque não é pergunta: a demanda 24 do PCA 2026.2 e a demanda 55 do PCA 2027 têm o mesmo texto, e a de 2026 não foi iniciada.
 
@@ -34,7 +34,7 @@ Verificado em 02/12/2026, a pedido do coordenador, na pasta `PROJ-03-supervisao-
 - Fato: o P3 não inclui o futuro CAPS IJ. As demandas 24 do PCA 2026.2 e 55 do PCA 2027, com o mesmo texto, incluem. A de 2026 está como "Não iniciado".
 - Inferência: o CAPS IJ ainda não tem sede, porque o PCA 2027 marca o mobiliário dele como pendente da sede.
 - Fato: o P3 traz uma faixa preliminar de valor, sem pesquisa de preços. Ela não entra neste repositório, que é público.
-- Inferência: o piloto B retoma um planejamento parado, e não reabre um processo administrativo. O desenho do P3 só pode ser reaproveitado depois das respostas aos itens 4 e 5.
+- Inferência: o piloto B retoma um planejamento parado, e não reabre um processo administrativo. O desenho do P3 só pode ser reaproveitado depois das respostas aos itens 4 e 5. Os dois foram respondidos em 02/12/2026: vale o desenho de 02/05/2026, com dois lotes de 4 horas por mês cada e sem o CAPS IJ.
 - Limite: os normativos e as bases vinculadas da pasta não foram lidos. A pasta do laptop também não. A minuta da consulta à Procuradoria foi lida em 02/12/2026, depois da primeira versão desta seção.
 
 ## Histórico
@@ -43,3 +43,4 @@ Verificado em 02/12/2026, a pedido do coordenador, na pasta `PROJ-03-supervisao-
 - 02/12/2026, auditoria W1 ([registro da auditoria](../auditoria-2026-12-02.md)): o ticket deixou de dizer que espera o 08, já resolvido; número solto trocado por nome com link (W1-13, W1-09).
 - 02/12/2026, verificação pedida pelo coordenador (documento central, seção 9): itens 5 e 6 e seção "Insumo" acrescentados, com os fatos do planejamento do processo P3.
 - 02/12/2026, correção pedida pelo coordenador: o item 6 (ano do PCA) saiu da lista, porque a mesma demanda está nos dois PCAs. O item 4 passou a perguntar só pelo CAPS IJ. O item 5 e a seção "Insumo" ficaram fiéis à fonte: decisão preliminar dos dois lotes, texto do memorando e minuta da consulta lida.
+- 02/12/2026, decisões do coordenador nos cartões de decisão: itens 4 (CAPS IJ fora agora) e 5 (dois lotes) respondidos. Seguem abertos os itens 1 a 3.
