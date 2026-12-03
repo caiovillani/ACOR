@@ -12,7 +12,7 @@ Motores: M2, M4, M5, M6
 Qual rito a supervisão clínico-institucional segue?
 1. Há profissional de notória especialização em vista? A inexigibilidade (art. 74, III) pede duas provas: o serviço cabe numa das alíneas "a" a "h", e a notória especialização (§ 3º).
 2. Qual é o valor estimado? A demanda 55 do PCA 2027 não tem valor.
-3. As demandas 55 e 65 do PCA 2027 são objetos da mesma natureza? Se forem, os valores somam para o limite da dispensa (art. 75, § 1º).
+3. As demandas 55 e 65 do PCA 2027 são objetos da mesma natureza? Se forem, os valores somam para o limite da dispensa (art. 75, § 1º). Pergunta mais precisa, de 02/12/2026: a supervisão prevista na demanda 65 cobre o trabalho do piloto B, ou só o neurodesenvolvimento?
 4. O futuro CAPS IJ entra agora? As demandas 24 do PCA 2026.2 e 55 do PCA 2027 o incluem. O Memorando nº 005/2026 e o planejamento do processo P3 tratam só do CAPS I e do Centro de Saúde Mental. **Resposta do coordenador, em 02/12/2026: fora agora.** O CAPS IJ ganha supervisão própria quando abrir.
 5. Um profissional supervisor para acompanhar as duas equipes, como no Memorando nº 005/2026, ou dois lotes separados, um por equipe, como na decisão preliminar do planejamento do processo P3, de 02/05/2026? **Resposta do coordenador, em 02/12/2026: dois lotes**, um supervisor para o CAPS I e outro para o Centro de Saúde Mental, como em 02/05/2026.
 
@@ -37,6 +37,16 @@ Verificado em 02/12/2026, a pedido do coordenador, na pasta `PROJ-03-supervisao-
 - Inferência: o piloto B retoma um planejamento parado, e não reabre um processo administrativo. O desenho do P3 só pode ser reaproveitado depois das respostas aos itens 4 e 5. Os dois foram respondidos em 02/12/2026: vale o desenho de 02/05/2026, com dois lotes de 4 horas por mês cada e sem o CAPS IJ.
 - Limite: os normativos e as bases vinculadas da pasta não foram lidos. A pasta do laptop também não. A minuta da consulta à Procuradoria foi lida em 02/12/2026, depois da primeira versão desta seção.
 
+## Insumo: verificação dos itens 1 a 3, em 02/12/2026
+
+Pedida pelo coordenador. Detalhe no documento central, seção 9.
+
+- Fato: nenhuma fonte achada no Drive e nos repositórios nomeia profissional para a supervisão do CAPS I e do Centro de Saúde Mental. A minuta da consulta à Procuradoria registra que não havia profissional em vista em 02/05/2026.
+- Fato: não há pesquisa de preços para o piloto B. Pela conta de horas, a faixa preliminar do P3 vale para os dois lotes somados. Um registro de pesquisa no PNCP, de 23/07/2026, ainda não ratificado, traz contratos de supervisão de outros municípios sem número de horas, que não dão preço por hora.
+- Fato: a demanda 65 do PCA 2027 é a consultoria em neurologia infantil, com inexigibilidade como via provável. O objeto dela inclui supervisão assistencial e institucional do Centro de Saúde Mental e do CAPS I, entre outras equipes. O PCA a declara distinta da supervisão geral, sem dizer onde passa a linha.
+- Fato: o art. 75, § 1º, II, manda somar a despesa do exercício com objetos de mesma natureza, isto é, do mesmo ramo de atividade. O texto não exclui a despesa feita por inexigibilidade. A [pesquisa do fluxo de dispensa e inexigibilidade](../pesquisa/08-fluxo-dispensa-inexigibilidade.md) não resolve esse ponto.
+- Inferência: se as duas supervisões forem do mesmo ramo, o valor da demanda 65 sozinho já passa do limite da dispensa por valor. O piloto B ficaria entre licitação, inexigibilidade e credenciamento. A resposta é jurídica, da Gerência de Compras ou da Procuradoria.
+
 ## Histórico
 
 - 02/12/2026, auditoria W1 ([registro da auditoria](../auditoria-2026-12-02.md)): item 1 passou a pedir as duas provas da inexigibilidade (W1-10).
@@ -44,3 +54,4 @@ Verificado em 02/12/2026, a pedido do coordenador, na pasta `PROJ-03-supervisao-
 - 02/12/2026, verificação pedida pelo coordenador (documento central, seção 9): itens 5 e 6 e seção "Insumo" acrescentados, com os fatos do planejamento do processo P3.
 - 02/12/2026, correção pedida pelo coordenador: o item 6 (ano do PCA) saiu da lista, porque a mesma demanda está nos dois PCAs. O item 4 passou a perguntar só pelo CAPS IJ. O item 5 e a seção "Insumo" ficaram fiéis à fonte: decisão preliminar dos dois lotes, texto do memorando e minuta da consulta lida.
 - 02/12/2026, decisões do coordenador nos cartões de decisão: itens 4 (CAPS IJ fora agora) e 5 (dois lotes) respondidos. Seguem abertos os itens 1 a 3.
+- 02/12/2026, verificação pedida pelo coordenador: seção "Insumo: verificação dos itens 1 a 3" acrescentada; o item 3 ganhou a pergunta sobre a supervisão da demanda 65.
