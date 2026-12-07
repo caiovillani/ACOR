@@ -47,7 +47,10 @@ Pedida pelo coordenador. Detalhe no documento central, seção 9.
 - Fato: o art. 75, § 1º, II, manda somar a despesa do exercício com objetos de mesma natureza, isto é, do mesmo ramo de atividade. O texto não exclui a despesa feita por inexigibilidade. A [pesquisa do fluxo de dispensa e inexigibilidade](../pesquisa/08-fluxo-dispensa-inexigibilidade.md) não resolve esse ponto.
 - Inferência: se as duas supervisões forem do mesmo ramo, o valor da demanda 65 sozinho já passa do limite da dispensa por valor. O piloto B ficaria entre licitação, inexigibilidade e credenciamento. A resposta é jurídica, da Gerência de Compras ou da Procuradoria.
 - Fato: em 02/12/2026, o coordenador respondeu que a supervisão da demanda 65 cobre só o neurodesenvolvimento e temas correlatos.
-- Inferência: com essa resposta, a demanda 65 e o piloto B ficam como objetos distintos, como o PCA já dizia, e a despesa da demanda 65 não entra na soma do piloto B. Os dois lotes do piloto B somam entre si, porque são o mesmo objeto. A dispensa por valor fica possível se essa soma, no ano, ficar abaixo do limite. A palavra final sobre a mesma natureza segue com a Gerência de Compras ou a Procuradoria.
+- Em aberto: a resposta reduz a sobreposição, mas não decide entre as duas leituras. Ela diz "temas correlatos", e o PCA não diz onde passa a linha. O critério da lei é o mesmo ramo de atividade, e não o tema clínico.
+- Inferência, leitura 1 (objetos distintos): a demanda 65 e o piloto B são objetos distintos, como o PCA já dizia, e a despesa da demanda 65 não entra na soma do piloto B. Os dois lotes do piloto B somam entre si, porque são o mesmo objeto. A dispensa por valor fica possível se essa soma, no ano, ficar abaixo do limite.
+- Inferência, leitura 2 (mesmo ramo): vale o que diz a inferência acima. O valor da demanda 65 sozinho já passa do limite da dispensa por valor.
+- A palavra final sobre a mesma natureza segue com a Gerência de Compras ou a Procuradoria.
 
 ## Histórico
 
@@ -59,3 +62,4 @@ Pedida pelo coordenador. Detalhe no documento central, seção 9.
 - 02/12/2026, verificação pedida pelo coordenador: seção "Insumo: verificação dos itens 1 a 3" acrescentada; o item 3 ganhou a pergunta sobre a supervisão da demanda 65.
 - 02/12/2026, resposta do coordenador ao item 3: a supervisão da demanda 65 cobre só o neurodesenvolvimento. Seguem abertos os itens 1 e 2.
 - 02/12/2026, decisão do coordenador: o total de horas por equipe será decidido no ETP; a seção "Insumo" deixou de tratar as 4 horas por mês como premissa.
+- 06/12/2026, auditoria A11 (documento central, registro da auditoria): a leitura "objetos distintos" passou a ser uma de duas leituras em aberto, porque a resposta do coordenador reduz a sobreposição, mas diz "temas correlatos".
