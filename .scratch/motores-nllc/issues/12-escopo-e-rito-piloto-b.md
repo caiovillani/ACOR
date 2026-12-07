@@ -12,7 +12,7 @@ Motores: M2, M4, M5, M6
 Qual rito a supervisão clínico-institucional segue?
 1. Há profissional de notória especialização em vista? A inexigibilidade (art. 74, III) pede duas provas: o serviço cabe numa das alíneas "a" a "h", e a notória especialização (§ 3º).
 2. Qual é o valor estimado? A demanda 55 do PCA 2027 não tem valor.
-3. As demandas 55 e 65 do PCA 2027 são objetos da mesma natureza? Se forem, os valores somam para o limite da dispensa (art. 75, § 1º). Pergunta mais precisa, de 02/12/2026: a supervisão prevista na demanda 65 cobre o trabalho do piloto B, ou só o neurodesenvolvimento? **Resposta do coordenador, em 02/12/2026: só o neurodesenvolvimento e temas correlatos.**
+3. As demandas 55 e 65 do PCA 2027 são objetos da mesma natureza? Se forem, os valores somam para o limite da dispensa (art. 75, § 1º). Pergunta mais precisa, de 02/12/2026: a supervisão prevista na demanda 65 cobre o trabalho do piloto B, ou só o neurodesenvolvimento? **Resposta do coordenador, em 02/12/2026: só o neurodesenvolvimento e temas correlatos.** **Resposta do coordenador, em 06/12/2026, às 23h26: "Não entra".** [leitura] A resposta veio sem o texto da pergunta. Lida como resposta à pergunta da soma: a demanda 65 fica fora da soma do art. 75, § 1º, do piloto B.
 4. O futuro CAPS IJ entra agora? As demandas 24 do PCA 2026.2 e 55 do PCA 2027 o incluem. O Memorando nº 005/2026 e o planejamento do processo P3 tratam só do CAPS I e do Centro de Saúde Mental. **Resposta do coordenador, em 02/12/2026: fora agora.** O CAPS IJ ganha supervisão própria quando abrir.
 5. Um profissional supervisor para acompanhar as duas equipes, como no Memorando nº 005/2026, ou dois lotes separados, um por equipe, como na decisão preliminar do planejamento do processo P3, de 02/05/2026? **Resposta do coordenador, em 02/12/2026: dois lotes**, um supervisor para o CAPS I e outro para o Centro de Saúde Mental, como em 02/05/2026.
 
@@ -47,7 +47,11 @@ Pedida pelo coordenador. Detalhe no documento central, seção 9.
 - Fato: o art. 75, § 1º, II, manda somar a despesa do exercício com objetos de mesma natureza, isto é, do mesmo ramo de atividade. O texto não exclui a despesa feita por inexigibilidade. A [pesquisa do fluxo de dispensa e inexigibilidade](../pesquisa/08-fluxo-dispensa-inexigibilidade.md) não resolve esse ponto.
 - Inferência: se as duas supervisões forem do mesmo ramo, o valor da demanda 65 sozinho já passa do limite da dispensa por valor. O piloto B ficaria entre licitação, inexigibilidade e credenciamento. A resposta é jurídica, da Gerência de Compras ou da Procuradoria.
 - Fato: em 02/12/2026, o coordenador respondeu que a supervisão da demanda 65 cobre só o neurodesenvolvimento e temas correlatos.
-- Inferência: com essa resposta, a demanda 65 e o piloto B ficam como objetos distintos, como o PCA já dizia, e a despesa da demanda 65 não entra na soma do piloto B. Os dois lotes do piloto B somam entre si, porque são o mesmo objeto. A dispensa por valor fica possível se essa soma, no ano, ficar abaixo do limite. A palavra final sobre a mesma natureza segue com a Gerência de Compras ou a Procuradoria.
+- Em aberto em 02/12/2026: a resposta reduz a sobreposição, mas não decide entre as duas leituras. Ela diz "temas correlatos", e o PCA não diz onde passa a linha. O critério da lei é o mesmo ramo de atividade, e não o tema clínico.
+- Inferência, leitura 1 (objetos distintos): a demanda 65 e o piloto B são objetos distintos, como o PCA já dizia, e a despesa da demanda 65 não entra na soma do piloto B. Os dois lotes do piloto B somam entre si, porque são o mesmo objeto. A dispensa por valor fica possível se essa soma, no ano, ficar abaixo do limite.
+- Inferência, leitura 2 (mesmo ramo): vale o que diz a inferência acima. O valor da demanda 65 sozinho já passa do limite da dispensa por valor.
+- A palavra final sobre a mesma natureza segue com a Gerência de Compras ou a Procuradoria.
+- Decisão do coordenador, em 06/12/2026, às 23h26: "Não entra". [inferência] Vale a leitura 1: a demanda 65 fica fora da soma do piloto B, e os dois lotes do piloto B somam entre si. A confirmação jurídica da mesma natureza segue com a Gerência de Compras ou a Procuradoria.
 
 ## Histórico
 
@@ -59,3 +63,5 @@ Pedida pelo coordenador. Detalhe no documento central, seção 9.
 - 02/12/2026, verificação pedida pelo coordenador: seção "Insumo: verificação dos itens 1 a 3" acrescentada; o item 3 ganhou a pergunta sobre a supervisão da demanda 65.
 - 02/12/2026, resposta do coordenador ao item 3: a supervisão da demanda 65 cobre só o neurodesenvolvimento. Seguem abertos os itens 1 e 2.
 - 02/12/2026, decisão do coordenador: o total de horas por equipe será decidido no ETP; a seção "Insumo" deixou de tratar as 4 horas por mês como premissa.
+- 06/12/2026, auditoria A11 (documento central, registro da auditoria): a leitura "objetos distintos" passou a ser uma de duas leituras em aberto, porque a resposta do coordenador reduz a sobreposição, mas diz "temas correlatos".
+- 06/12/2026, resposta do coordenador ao item 3: "Não entra". Vale a leitura 1 (a demanda 65 fica fora da soma do piloto B). Seguem abertos os itens 1 e 2.
